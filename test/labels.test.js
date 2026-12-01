@@ -2,7 +2,82 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 afterEach(() => {
 	document.body.replaceChildren();
+	document.head
+		.querySelectorAll('[data-form-repeatable-config]')
+		.forEach((element) => element.remove());
 	vi.restoreAllMocks();
+});
+
+function configure(labels) {
+	const script = document.createElement('script');
+	script.type = 'application/json';
+	script.setAttribute('data-form-repeatable-config', '');
+	script.textContent = JSON.stringify(labels);
+	document.head.append(script);
+	return script;
+}
+
+it('shares per-document defaults with reflected instance overrides and literal string values', () => {
+	configure({ 'add-label': 'Ajouter {n}', 'remove-label': 'Retirer' });
+	const first = mount();
+	const second = mount();
+	second.addLabel = 'Add a guest';
+	expect(first.addLabel).toBe('Ajouter {n}');
+	expect(first.removeLabel).toBe('Retirer');
+	expect(second.addLabel).toBe('Add a guest');
+	expect(second.removeLabel).toBe('Retirer');
+	expect(first.hasAttribute('add-label')).toBe(false);
+	expect(first.shadowRoot.querySelector('button.add').textContent).toBe(
+		'Ajouter {n}',
+	);
+	second.addLabel = '';
+	expect(second.addLabel).toBe('Ajouter {n}');
+});
+
+it('explicitly refreshes changed shared wording without rebuilding groups or cached form values', () => {
+	const script = configure({ 'remove-label': 'Retirer' });
+	const element = mount();
+	const button = element.shadowRoot.querySelector('button.remove');
+	const update = vi.spyOn(element, '_updateFormValue');
+	script.textContent = JSON.stringify({ 'remove-label': 'Supprimer' });
+	expect(button.textContent).toBe('Retirer');
+	expect(element.refreshLabels()).toBe(true);
+	expect(element.shadowRoot.querySelector('button.remove')).toBe(button);
+	expect(button.textContent).toBe('Supprimer');
+	expect(update).not.toHaveBeenCalled();
+	element.remove();
+	expect(element.refreshLabels()).toBe(false);
+});
+
+it('reports invalid shared configurations and keeps the last working wording through structural renders', () => {
+	const script = configure({ 'add-label': 'Ajouter' });
+	const element = mount();
+	const report = vi.spyOn(console, 'error').mockImplementation(() => {});
+	for (const text of [
+		'{',
+		'null',
+		'[]',
+		'{"unknown":"value"}',
+		'{"add-label":42}',
+		'{"remove-label":" "}',
+	]) {
+		script.textContent = text;
+		expect(element.refreshLabels()).toBe(false);
+		element.max = 4;
+		expect(element.shadowRoot.querySelector('button.add').textContent).toBe(
+			'Ajouter',
+		);
+	}
+	expect(report).toHaveBeenCalledTimes(6);
+	script.textContent = '{}';
+	const duplicate = configure({});
+	expect(element.refreshLabels()).toBe(false);
+	duplicate.remove();
+	script.setAttribute('src', '/labels.json');
+	expect(element.refreshLabels()).toBe(false);
+	script.removeAttribute('src');
+	expect(element.refreshLabels()).toBe(true);
+	expect(element.addLabel).toBe('Add Another');
 });
 
 function mount() {

@@ -60,6 +60,7 @@ test('live wording preserves native focus, selection, form data, and descendant 
 			),
 		};
 	});
+
 	expect(result).toEqual({
 		inputPreserved: true,
 		removeFocused: true,
@@ -71,4 +72,56 @@ test('live wording preserves native focus, selection, form data, and descendant 
 	await expect(
 		page.getByRole('button', { name: 'Discard Entry 1', exact: true }),
 	).toBeFocused();
+});
+
+test('refreshLabels shares document defaults while preserving native selection and instance overrides', async ({
+	page,
+}) => {
+	await mount(page);
+	const result = await page.evaluate(() => {
+		const script = document.createElement('script');
+		script.type = 'application/json';
+		script.setAttribute('data-form-repeatable-config', '');
+		script.textContent = JSON.stringify({
+			'add-label': 'Ajouter',
+			'remove-label': 'Retirer',
+		});
+		document.head.append(script);
+		const first = document.querySelector('form-repeatable');
+		const second = document.createElement('form-repeatable');
+		second.addLabel = 'Add guest';
+		second.innerHTML =
+			'<div><label>Guest 1<input name="guests[]"></label></div>';
+		document.body.append(second);
+		const input = first.shadowRoot.querySelector('input');
+		const add = first.shadowRoot.querySelector('button.add');
+		input.value = 'Edited';
+		input.focus();
+		input.setSelectionRange(1, 4);
+		const success = first.refreshLabels();
+		script.textContent = JSON.stringify({
+			'add-label': 'Encore',
+			'remove-label': 'Supprimer',
+		});
+		first.refreshLabels();
+		second.refreshLabels();
+		return {
+			success,
+			sameButton: first.shadowRoot.querySelector('button.add') === add,
+			focused: first.shadowRoot.activeElement === input,
+			selection: [input.selectionStart, input.selectionEnd],
+			value: input.value,
+			first: add.textContent,
+			second: second.shadowRoot.querySelector('button.add').textContent,
+		};
+	});
+	expect(result).toEqual({
+		success: true,
+		sameButton: true,
+		focused: true,
+		selection: [1, 4],
+		value: 'Edited',
+		first: 'Encore',
+		second: 'Add guest',
+	});
 });

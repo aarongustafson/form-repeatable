@@ -202,8 +202,7 @@ entry for `form-repeatable`.
 ## Button vocabulary and translation
 
 Set `add-label` and `remove-label` for your application’s vocabulary or language.
-The component has no shared localization configuration. Translate your field
-labels and legends too: a Remove button’s accessible name combines
+Translate your field labels and legends too: a Remove button’s accessible name combines
 `remove-label` with the first descendant label’s text, or the first legend if
 there’s no label. For example, “Remove Stop 1” identifies the group being deleted.
 If neither exists, its name is only `remove-label`.
@@ -212,6 +211,41 @@ Labels and group context are inserted as plain text, not HTML. Changing either
 label updates existing buttons in place, preserving focus, selection, entered
 values, and descendant custom elements. Label changes do not emit group events
 or resynchronize the cached form value.
+
+### Shared wording
+
+For several instances, put one inline JSON script in the document before the
+components connect:
+
+```html
+<script type="application/json" data-form-repeatable-config>
+  {
+    "add-label": "Ajouter",
+    "remove-label": "Retirer"
+  }
+</script>
+```
+
+Nonempty instance attributes (or their reflected properties) override shared
+wording, which overrides the English defaults. Shared values are literal,
+nonempty strings; braces have no special meaning. Empty instance strings remove
+the override. The existing getters return the authored instance value when
+present, otherwise the last applied shared value or built-in default. Shared
+values are not reflected into attributes.
+
+After editing the script, call `element.refreshLabels()` on each connected
+instance that should use the new wording. It returns `true` after applying all
+labels together, without rebuilding groups, changing focus, emitting group
+events, or updating form data. It returns `false` while disconnected.
+There is no automatic script observer or language lookup.
+
+Duplicate configuration markers, a non-inline/non-JSON script, a nonempty
+marker, malformed JSON, unknown keys, and non-string or blank values are
+configuration errors. A failed refresh logs an error and returns `false`,
+retaining the last working wording. On first connection, that wording is the
+built-in default. Correct the script and call `refreshLabels()` to recover.
+Invalid shared configuration does not get reapplied by adding/removing groups
+or changing limits.
 
 ## Form values, reset, and disabled state
 
