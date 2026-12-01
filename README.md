@@ -171,12 +171,13 @@ group without a usable template.
 
 ## Attributes and properties
 
-| Attribute      | Type     | Default         | Description                                                                                                                                                                    |
-| -------------- | -------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `add-label`    | `string` | `"Add Another"` | Custom label for the "Add" button                                                                                                                                              |
-| `remove-label` | `string` | `"Remove"`      | Custom label for the "Remove" button. The accessible name (`aria-label`) is automatically composed by combining this with the first label/legend text (e.g., "Remove Stop 1"). |
-| `min`          | `number` | `1`             | Minimum number of groups (must be > 0). Remove buttons are hidden when at minimum.                                                                                             |
-| `max`          | `number` | `null`          | Maximum number of groups (optional, must be > min). Add button is hidden when at maximum.                                                                                      |
+| Attribute           | Type     | Default             | Description                                                                                                                                                                    |
+| ------------------- | -------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `add-label`         | `string` | `"Add Another"`     | Custom label for the "Add" button                                                                                                                                              |
+| `remove-label`      | `string` | `"Remove"`          | Custom label for the "Remove" button. The accessible name (`aria-label`) is automatically composed by combining this with the first label/legend text (e.g., "Remove Stop 1"). |
+| `remove-aria-label` | `string` | `"{label} {group}"` | Complete contextual Remove name. Requires `{label}`; optionally uses `{group}`.                                                                                                |
+| `min`               | `number` | `1`                 | Minimum number of groups (must be > 0). Remove buttons are hidden when at minimum.                                                                                             |
+| `max`               | `number` | `null`              | Maximum number of groups (optional, must be > min). Add button is hidden when at maximum.                                                                                      |
 
 `min` must be a positive integer; invalid values fall back to `1` with a warning.
 Author `max` as an integer greater than `min`; invalid limits are ignored with
@@ -188,12 +189,13 @@ Limits control adding and removing, not initial content: `min="2"` doesn’t
 create a second initial group, and `max` doesn’t trim authored groups. Supply the
 starting count you need. See the [limits demo](./demo/index.html#team-members).
 
-| Property      | Reflects       |
-| ------------- | -------------- |
-| `addLabel`    | `add-label`    |
-| `removeLabel` | `remove-label` |
-| `min`         | `min`          |
-| `max`         | `max`          |
+| Property          | Reflects            |
+| ----------------- | ------------------- |
+| `addLabel`        | `add-label`         |
+| `removeLabel`     | `remove-label`      |
+| `removeAriaLabel` | `remove-aria-label` |
+| `min`             | `min`               |
+| `max`             | `max`               |
 
 Properties assigned before upgrade are reapplied when the component connects.
 The package includes TypeScript declarations and an `HTMLElementTagNameMap`
@@ -206,6 +208,23 @@ Translate your field labels and legends too: a Remove button’s accessible name
 `remove-label` with the first descendant label’s text, or the first legend if
 there’s no label. For example, “Remove Stop 1” identifies the group being deleted.
 If neither exists, its name is only `remove-label`.
+
+Use `remove-aria-label` (or `removeAriaLabel`) when the context belongs somewhere
+else in the phrase:
+
+```html
+<form-repeatable remove-label="Retirer" remove-aria-label="{group} : {label}">
+  <!-- Authored groups -->
+</form-repeatable>
+```
+
+`{label}` inserts the visible Remove wording and must appear in the template,
+so its accessible name includes the visible label. `{group}` inserts the first
+label’s text, or the first legend’s text when there is no label, or an empty
+string when neither exists. Substitution happens once: braces inside the
+inserted text are literal. Unknown tokens and templates missing `{label}` are
+reported as errors and retain the working wording. Nullish or empty property
+assignments remove the instance override.
 
 Labels and group context are inserted as plain text, not HTML. Changing either
 label updates existing buttons in place, preserving focus, selection, entered
@@ -221,14 +240,16 @@ components connect:
 <script type="application/json" data-form-repeatable-config>
   {
     "add-label": "Ajouter",
-    "remove-label": "Retirer"
+    "remove-label": "Retirer",
+    "remove-aria-label": "{group} : {label}"
   }
 </script>
 ```
 
 Nonempty instance attributes (or their reflected properties) override shared
-wording, which overrides the English defaults. Shared values are literal,
-nonempty strings; braces have no special meaning. Empty instance strings remove
+wording, which overrides the English defaults. Shared values are nonempty
+strings. Visible labels are literal; only `remove-aria-label` substitutes the
+documented tokens. Empty instance strings remove
 the override. The existing getters return the authored instance value when
 present, otherwise the last applied shared value or built-in default. Shared
 values are not reflected into attributes.

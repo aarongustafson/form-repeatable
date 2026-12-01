@@ -125,3 +125,19 @@ test('refreshLabels shares document defaults while preserving native selection a
 		second: 'Add guest',
 	});
 });
+
+test('exposes reordered contextual names containing the visible label', async ({
+	page,
+}) => {
+	await mount(page);
+	await page.locator('form-repeatable').evaluate((host) => {
+		host.removeLabel = 'Retirer';
+		host.removeAriaLabel = '{group} : {label}';
+	});
+	await expect(
+		page.getByRole('button', { name: 'Entry 1 : Retirer', exact: true }),
+	).toHaveText('Retirer');
+	await expect(
+		page.getByRole('button', { name: 'Entry 2 : Retirer', exact: true }),
+	).toHaveText('Retirer');
+});
