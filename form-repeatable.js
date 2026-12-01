@@ -166,6 +166,10 @@ export class FormRepeatableElement extends HTMLElement {
 			return;
 		}
 		if (this.shadowRoot.children.length > 0) {
+			if (name === 'add-label' || name === 'remove-label') {
+				this._updateLabels();
+				return;
+			}
 			this._render();
 			this._updateFormValue();
 		}
@@ -585,15 +589,14 @@ export class FormRepeatableElement extends HTMLElement {
 			</style>
 			<div part="groups" class="groups">
 			${this._groups
-				.map((group, index) => {
+				.map((group) => {
 					const showRemove = canRemove;
-					const removeLabel = this._getRemoveLabel(group.element);
 
 					return `
 					<div part="group" class="group" data-group-id="${group.id}">
 						<div part="content" class="content"></div>
 						<div part="controls group-controls" class="group-controls">
-							${showRemove ? `<button part="button remove-button" class="remove" type="button" data-group-id="${group.id}" aria-label="${removeLabel}">${this.removeLabel}</button>` : ''}
+							${showRemove ? `<button part="button remove-button" class="remove" type="button" data-group-id="${group.id}"></button>` : ''}
 						</div>
 					</div>
 				`;
@@ -601,7 +604,7 @@ export class FormRepeatableElement extends HTMLElement {
 				.join('')}
 			</div>
 			<div part="controls" class="controls">
-				${canAdd ? `<button part="button add-button" class="add" type="button">${this.addLabel}</button>` : ''}
+				${canAdd ? `<button part="button add-button" class="add" type="button"></button>` : ''}
 			</div>
 		`;
 
@@ -613,6 +616,7 @@ export class FormRepeatableElement extends HTMLElement {
 				groupContainer.querySelector('[part="content"]');
 			contentContainer.appendChild(group.element);
 		});
+		this._updateLabels();
 
 		if (focusedElement) {
 			let target = focusedElement;
@@ -631,6 +635,20 @@ export class FormRepeatableElement extends HTMLElement {
 						] || add;
 			}
 			target?.focus();
+		}
+	}
+
+	_updateLabels() {
+		const add = this.shadowRoot.querySelector('button.add');
+		if (add) add.textContent = this.addLabel;
+		for (const button of this.shadowRoot.querySelectorAll(
+			'button.remove',
+		)) {
+			button.textContent = this.removeLabel;
+			button.setAttribute(
+				'aria-label',
+				this._getRemoveLabel(button.closest('[part="group"]')),
+			);
 		}
 	}
 
