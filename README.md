@@ -301,10 +301,11 @@ callback assigns `defaultValue` rather than restoring the selected options.
 File inputs with the usual empty default value clear their selection.
 
 A disabled containing `fieldset` triggers the form-disabled callback, which
-disables current fields and buttons. Re-enabling clears their disabled flags,
-including authored individual disabled states. Controls rebuilt while the
-component is disabled don’t retain that state automatically. Account for these
-limits if your application changes configuration while disabled.
+disables fields and buttons, including controls initialized or rebuilt while
+the fieldset is disabled. Re-enabling restores their previous disabled flags
+and refreshes the form data, leaving individually disabled fields omitted.
+The component saves each flag when it disables that control; make individual
+disabled-flag changes while the containing fieldset is enabled.
 
 On disconnect, the component removes its shadow-root click, input, and change
 listeners. It doesn’t restore fields to the light DOM. Reconnection preserves

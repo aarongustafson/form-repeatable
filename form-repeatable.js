@@ -148,6 +148,7 @@ export class FormRepeatableElement extends HTMLElement {
 		this._labels = { ...labelDefaults };
 		this._nextId = 1;
 		this._disabled = false;
+		this._disabledStates = new WeakMap();
 		this._countRegex = /(.*)(\d+)(.*)/;
 		this._listenersInitialized = false;
 		this._handleShadowClick = this._handleShadowClick.bind(this);
@@ -748,6 +749,7 @@ export class FormRepeatableElement extends HTMLElement {
 			contentContainer.appendChild(group.element);
 		});
 		this._updateLabels();
+		this._updateDisabledState();
 
 		if (focusedElement) {
 			let target = focusedElement;
@@ -829,18 +831,23 @@ export class FormRepeatableElement extends HTMLElement {
 
 	formDisabledCallback(disabled) {
 		this._disabled = disabled;
-		this._groups.forEach((group) => {
-			const inputs = group.element.querySelectorAll(
-				'input, select, textarea, button',
-			);
-			inputs.forEach((input) => {
-				input.disabled = disabled;
-			});
-		});
+		this._updateDisabledState();
+		this._updateFormValue();
+	}
 
-		const buttons = this.shadowRoot.querySelectorAll('button');
-		buttons.forEach((button) => {
-			button.disabled = disabled;
-		});
+	_updateDisabledState() {
+		for (const control of this.shadowRoot.querySelectorAll(
+			'input, select, textarea, button',
+		)) {
+			if (this._disabled) {
+				if (!this._disabledStates.has(control)) {
+					this._disabledStates.set(control, control.disabled);
+				}
+				control.disabled = true;
+			} else if (this._disabledStates.has(control)) {
+				control.disabled = this._disabledStates.get(control);
+				this._disabledStates.delete(control);
+			}
+		}
 	}
 }
