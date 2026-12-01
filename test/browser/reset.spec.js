@@ -121,6 +121,116 @@ test('native reset restores mixed fields and select defaults without replacing g
 	});
 });
 
+test('reset clears dirty flags while preserving controls and authored form attributes', async ({
+	page,
+}) => {
+	await mount(page);
+	const result = await page.evaluate(async () => {
+		const native = document.querySelector('#native');
+		const form = document.querySelector('#enhanced');
+		const host = form.querySelector('form-repeatable');
+		const root = host.shadowRoot;
+		const content = root.querySelector('[part="content"]');
+		const controls = [
+			...content.querySelectorAll('input, select, textarea'),
+		];
+		const reference = [
+			...native.querySelectorAll('input, select, textarea'),
+		];
+		controls[0].setAttribute('form', 'authored-owner');
+		const collision = document.createElement('span');
+		collision.id = 'form-repeatable-reset';
+		root.append(collision);
+		const outside = document.createElement('input');
+		outside.setAttribute('form', 'form-repeatable-reset-');
+		outside.defaultValue = 'Outside default';
+		outside.value = 'Keep outside edit';
+		root.append(outside);
+		for (const fields of [controls, reference]) {
+			['reset', 'id', 'remove'].forEach((name, index) => {
+				fields[index].name = name;
+			});
+			for (const field of fields) {
+				if (field.options) {
+					for (const option of field.options)
+						option.selected = !option.defaultSelected;
+				} else if (
+					field.type === 'checkbox' ||
+					field.type === 'radio'
+				) {
+					field.checked = !field.defaultChecked;
+				} else if (field.type !== 'file') {
+					field.value = 'Edited';
+				}
+			}
+		}
+		controls[0].setAttribute('form', 'authored-owner');
+		const attributes = controls.map((control) =>
+			control.getAttribute('form'),
+		);
+		controls[0].focus();
+		let moves = 0;
+		const observer = new MutationObserver((records) => {
+			moves += records.length;
+		});
+		observer.observe(content, { childList: true, subtree: true });
+		HTMLFormElement.prototype.reset.call(native);
+		HTMLFormElement.prototype.reset.call(form);
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		observer.disconnect();
+		for (const fields of [controls, reference]) {
+			for (const field of fields) {
+				if (field.options) {
+					for (const option of field.options)
+						option.defaultSelected = false;
+					field.options[field.options.length - 1].defaultSelected =
+						true;
+				} else if (
+					field.type === 'checkbox' ||
+					field.type === 'radio'
+				) {
+					field.defaultChecked = !field.defaultChecked;
+				} else if (field.type !== 'file') {
+					field.defaultValue = 'New default';
+				}
+			}
+		}
+		const snapshot = (fields) =>
+			fields.map((field) => ({
+				value: field.value,
+				checked: field.checked ?? null,
+				selected: field.options
+					? [...field.options].map((option) => option.selected)
+					: null,
+			}));
+		return {
+			actual: snapshot(controls),
+			native: snapshot(reference),
+			attributes,
+			restoredAttributes: controls.map((control) =>
+				control.getAttribute('form'),
+			),
+			sameControls: controls.every(
+				(control, index) =>
+					content.querySelectorAll('input, select, textarea')[
+						index
+					] === control,
+			),
+			focus: root.activeElement === controls[0],
+			forms: root.querySelectorAll('form').length,
+			moves,
+			outside: outside.value,
+		};
+	});
+	expect(result.actual).toEqual(result.native);
+	expect(result.restoredAttributes).toEqual(result.attributes);
+	expect(result.sameControls).toBe(true);
+	expect(result.focus).toBe(true);
+	expect(result.forms).toBe(0);
+	expect(result.moves).toBe(0);
+	expect(result.outside).toBe('Keep outside edit');
+});
+
 test('a canceled native reset preserves edited fields and cached values', async ({
 	page,
 }) => {

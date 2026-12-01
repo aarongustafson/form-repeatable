@@ -302,6 +302,11 @@ without a default can remain unselected. The current group count stays the
 same, and removed groups aren’t restored. File inputs with the usual empty
 default value clear their selection.
 
+Reset uses a temporary hidden form in the shadow root to run the browser’s own
+reset algorithm, including clearing internal dirty flags. It briefly associates
+the fields with that form, then restores their authored `form` attributes and
+removes the helper. It doesn’t move or replace the fields.
+
 Reset refreshes the form data immediately and again after the native reset
 action. That later refresh reads current values, so it doesn’t undo newer
 edits; disconnecting cancels it. Canceling the form’s `reset` event leaves

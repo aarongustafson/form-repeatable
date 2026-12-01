@@ -816,37 +816,34 @@ export class FormRepeatableElement extends HTMLElement {
 
 	// Form lifecycle callbacks
 	formResetCallback() {
-		this._groups.forEach((group) => {
-			const inputs = group.element.querySelectorAll(
-				'input, select, textarea',
-			);
-			inputs.forEach((input) => {
-				if (input.type === 'checkbox' || input.type === 'radio') {
-					input.checked = input.defaultChecked;
-				} else if (input.tagName === 'SELECT') {
-					const options = Array.from(input.options);
-					if (input.multiple) {
-						for (const option of options) {
-							option.selected = option.defaultSelected;
-						}
-					} else {
-						let index = options.findLastIndex(
-							(option) => option.defaultSelected,
-						);
-						if (index === -1 && input.size <= 1) {
-							index = options.findIndex(
-								(option) =>
-									!option.disabled &&
-									!option.closest('optgroup[disabled]'),
-							);
-						}
-						input.selectedIndex = index;
-					}
-				} else {
-					input.value = input.defaultValue;
-				}
+		const controls = this._groups.flatMap((group) =>
+			Array.from(
+				group.element.querySelectorAll('input, select, textarea'),
+			),
+		);
+		const forms = controls.map((control) => control.getAttribute('form'));
+		const form = this.ownerDocument.createElement('form');
+		let id = 'form-repeatable-reset';
+		while (
+			this.shadowRoot.getElementById(id) ||
+			this.shadowRoot.querySelector(`[form="${id}"]`)
+		) {
+			id += '-';
+		}
+		form.id = id;
+		form.hidden = true;
+		this.shadowRoot.append(form);
+		try {
+			for (const control of controls) control.setAttribute('form', id);
+			// Native reset also clears dirty flags without moving the controls.
+			HTMLFormElement.prototype.reset.call(form);
+		} finally {
+			controls.forEach((control, index) => {
+				if (forms[index] === null) control.removeAttribute('form');
+				else control.setAttribute('form', forms[index]);
 			});
-		});
+			this.shadowRoot.removeChild(form);
+		}
 		this._updateFormValue();
 		clearTimeout(this._resetTimer);
 		this._resetTimer = setTimeout(() => {
