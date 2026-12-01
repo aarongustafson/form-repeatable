@@ -85,13 +85,13 @@
 							"name": "add-label",
 							"type": { "text": "string" },
 							"default": "\"Add Another\"",
-							"description": "Visible Add button label."
+							"description": "Visible plain-text Add button label. Updates existing controls in place."
 						},
 						{
 							"name": "remove-label",
 							"type": { "text": "string" },
 							"default": "\"Remove\"",
-							"description": "Visible Remove label, also combined with the group's first label or legend to name its action."
+							"description": "Visible plain-text Remove label, also combined with the group's first label or legend to name its action. Updates existing controls in place."
 						},
 						{
 							"name": "min",

@@ -208,8 +208,10 @@ labels and legends too: a Remove button’s accessible name combines
 there’s no label. For example, “Remove Stop 1” identifies the group being deleted.
 If neither exists, its name is only `remove-label`.
 
-Use trusted authored text for these labels and templates; the current runtime
-inserts action labels into generated HTML without escaping them.
+Labels and group context are inserted as plain text, not HTML. Changing either
+label updates existing buttons in place, preserving focus, selection, entered
+values, and descendant custom elements. Label changes do not emit group events
+or resynchronize the cached form value.
 
 ## Form values, reset, and disabled state
 
@@ -222,7 +224,7 @@ values into `FormData` through
 - Checked checkboxes and radios contribute their values; unchecked ones don’t.
 - File inputs contribute selected files. A select contributes its `.value`,
   not every selection in a multiple-select control.
-- Input/change events, adding/removing groups, and attribute changes update
+- Input/change events, adding/removing groups, and limit changes update
   the cached form data. If you change field values programmatically, dispatch
   `input` or `change` to refresh it.
 - The component does **not** forward its fields’ constraint validity to the
