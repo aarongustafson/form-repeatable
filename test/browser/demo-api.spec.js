@@ -9,6 +9,12 @@ test('shared French wording preserves edits, supports overrides, and recovers af
 	await page.getByRole('tab', { name: 'Live example', exact: true }).click();
 	const first = page.locator('#shared-contacts');
 	const second = page.locator('#shared-guests');
+	await first
+		.getByRole('button', { name: 'Ajouter une entrée', exact: true })
+		.click();
+	await expect(
+		first.getByRole('button', { name: 'Contact 1 : Retirer', exact: true }),
+	).toBeVisible();
 	await expect(
 		first.getByRole('button', { name: 'Ajouter une entrée', exact: true }),
 	).toBeVisible();

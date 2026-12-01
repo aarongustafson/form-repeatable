@@ -233,6 +233,10 @@ or resynchronize the cached form value.
 
 ### Shared wording
 
+The [shared wording demo](https://aarongustafson.github.io/form-repeatable/demo/shared-labels.html)
+shows two French forms, an instance override, and recovery after an invalid
+configuration.
+
 For several instances, put one inline JSON script in the document before the
 components connect:
 
