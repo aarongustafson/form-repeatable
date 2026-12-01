@@ -90,6 +90,33 @@ function mount() {
 	return element;
 }
 
+it('clears contextual name overrides using shared defaults even when refresh cannot apply', () => {
+	const script = document.createElement('script');
+	script.type = 'application/json';
+	script.setAttribute('data-form-repeatable-config', '');
+	script.textContent = JSON.stringify({
+		'remove-aria-label': '{group}: {label}',
+	});
+	document.head.append(script);
+	const disconnected = mount();
+	disconnected.removeAriaLabel = '{label} local {group}';
+	disconnected.remove();
+	disconnected.removeAriaLabel = null;
+	expect(disconnected.removeAriaLabel).toBe('{group}: {label}');
+
+	const rejected = mount();
+	rejected.removeAriaLabel = '{label} local {group}';
+	script.textContent = '{';
+	vi.spyOn(console, 'error').mockImplementation(() => {});
+	rejected.removeAriaLabel = '';
+	expect(rejected.removeAriaLabel).toBe('{group}: {label}');
+	expect(
+		rejected.shadowRoot
+			.querySelector('button.remove')
+			.getAttribute('aria-label'),
+	).toBe('Remove local Entry 1');
+});
+
 it('falls back to shared defaults after clearing overrides even when disconnected or a refresh fails', () => {
 	const script = document.createElement('script');
 	script.type = 'application/json';

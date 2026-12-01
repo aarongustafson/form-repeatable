@@ -285,7 +285,7 @@ export class FormRepeatableElement extends HTMLElement {
 	get removeAriaLabel() {
 		return (
 			this.getAttribute('remove-aria-label') ||
-			this._labels['remove-aria-label']
+			this._sharedLabels['remove-aria-label']
 		);
 	}
 	set removeAriaLabel(value) {
