@@ -90,6 +90,41 @@ function mount() {
 	return element;
 }
 
+it('falls back to shared defaults after clearing overrides even when disconnected or a refresh fails', () => {
+	const script = document.createElement('script');
+	script.type = 'application/json';
+	script.setAttribute('data-form-repeatable-config', '');
+	script.textContent = JSON.stringify({
+		'add-label': 'Shared add',
+		'remove-label': 'Shared remove',
+	});
+	document.head.append(script);
+	const disconnected = mount();
+	disconnected.addLabel = 'Local add';
+	disconnected.removeLabel = 'Local remove';
+	disconnected.remove();
+	disconnected.addLabel = null;
+	disconnected.removeLabel = '';
+	expect(disconnected.addLabel).toBe('Shared add');
+	expect(disconnected.removeLabel).toBe('Shared remove');
+
+	const rejected = mount();
+	rejected.addLabel = 'Local add';
+	rejected.removeLabel = 'Local remove';
+	script.textContent = '{';
+	vi.spyOn(console, 'error').mockImplementation(() => {});
+	rejected.addLabel = '';
+	rejected.removeLabel = null;
+	expect(rejected.addLabel).toBe('Shared add');
+	expect(rejected.removeLabel).toBe('Shared remove');
+	expect(rejected.shadowRoot.querySelector('button.add').textContent).toBe(
+		'Local add',
+	);
+	expect(rejected.shadowRoot.querySelector('button.remove').textContent).toBe(
+		'Local remove',
+	);
+});
+
 it('updates only generated controls when authored buttons reuse action classes', () => {
 	const element = document.createElement('form-repeatable');
 	element.innerHTML = `
