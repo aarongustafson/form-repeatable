@@ -295,10 +295,18 @@ values into `FormData` through
   `required` inside the shadow root doesn’t block parent-form submission.
 
 Native form reset resets text inputs and textareas to `defaultValue`, and
-checkboxes/radios to `defaultChecked`. It keeps the current group count; it
-doesn’t restore removed groups. Select restoration isn’t implemented: the
-callback assigns `defaultValue` rather than restoring the selected options.
-File inputs with the usual empty default value clear their selection.
+checkboxes/radios to `defaultChecked`. Selects restore their authored
+`selected` defaults, including multiple selections. A single-select dropdown
+without an authored default selects its first enabled option; a listbox
+without a default can remain unselected. The current group count stays the
+same, and removed groups aren’t restored. File inputs with the usual empty
+default value clear their selection.
+
+Reset refreshes the form data immediately and again after the native reset
+action. That later refresh reads current values, so it doesn’t undo newer
+edits; disconnecting cancels it. Canceling the form’s `reset` event leaves
+fields and cached values unchanged. A multiple select still contributes only
+its `.value`, as described above.
 
 A disabled containing `fieldset` triggers the form-disabled callback, which
 disables fields and buttons, including controls initialized or rebuilt while

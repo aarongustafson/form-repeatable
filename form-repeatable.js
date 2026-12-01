@@ -149,6 +149,7 @@ export class FormRepeatableElement extends HTMLElement {
 		this._nextId = 1;
 		this._disabled = false;
 		this._disabledStates = new WeakMap();
+		this._resetTimer = null;
 		this._countRegex = /(.*)(\d+)(.*)/;
 		this._listenersInitialized = false;
 		this._handleShadowClick = this._handleShadowClick.bind(this);
@@ -207,6 +208,8 @@ export class FormRepeatableElement extends HTMLElement {
 	}
 
 	disconnectedCallback() {
+		clearTimeout(this._resetTimer);
+		this._resetTimer = null;
 		if (!this._listenersInitialized) {
 			return;
 		}
@@ -813,7 +816,6 @@ export class FormRepeatableElement extends HTMLElement {
 
 	// Form lifecycle callbacks
 	formResetCallback() {
-		// Reset all inputs to default values
 		this._groups.forEach((group) => {
 			const inputs = group.element.querySelectorAll(
 				'input, select, textarea',
@@ -821,12 +823,36 @@ export class FormRepeatableElement extends HTMLElement {
 			inputs.forEach((input) => {
 				if (input.type === 'checkbox' || input.type === 'radio') {
 					input.checked = input.defaultChecked;
+				} else if (input.tagName === 'SELECT') {
+					const options = Array.from(input.options);
+					if (input.multiple) {
+						for (const option of options) {
+							option.selected = option.defaultSelected;
+						}
+					} else {
+						let index = options.findLastIndex(
+							(option) => option.defaultSelected,
+						);
+						if (index === -1 && input.size <= 1) {
+							index = options.findIndex(
+								(option) =>
+									!option.disabled &&
+									!option.closest('optgroup[disabled]'),
+							);
+						}
+						input.selectedIndex = index;
+					}
 				} else {
 					input.value = input.defaultValue;
 				}
 			});
 		});
 		this._updateFormValue();
+		clearTimeout(this._resetTimer);
+		this._resetTimer = setTimeout(() => {
+			this._resetTimer = null;
+			this._updateFormValue();
+		}, 0);
 	}
 
 	formDisabledCallback(disabled) {
