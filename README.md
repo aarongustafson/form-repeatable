@@ -92,6 +92,11 @@ The first child supplies both the initial group and the template for new groups.
 a Remove button when the count exceeds `min`. Without JavaScript, Stop 1 remains
 an ordinary labeled field.
 
+Only generated Add/Remove controls trigger group actions. An authored button
+inside a group doesn’t become a group control by using `.add`, `.remove`, or
+`data-group-id`. The component doesn’t intercept its click handlers or native
+default action.
+
 ## Initial groups and templates
 
 ### Progressive Enhancement with Pre-populated Groups

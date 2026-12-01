@@ -330,12 +330,13 @@ export class FormRepeatableElement extends HTMLElement {
 		if (!target || !this.shadowRoot.contains(target)) {
 			return;
 		}
-		if (target.classList.contains('add')) {
+		const { add, removes } = this._getControls();
+		if (target === add) {
 			event.preventDefault();
 			this._addGroup(target);
 			return;
 		}
-		if (target.classList.contains('remove')) {
+		if (removes.includes(target)) {
 			event.preventDefault();
 			const groupId = parseInt(target.dataset.groupId || '', 10);
 			if (!Number.isNaN(groupId)) {

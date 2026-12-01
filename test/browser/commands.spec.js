@@ -111,6 +111,106 @@ test('native disabled fieldsets block commands and re-enabling restores them', a
 	});
 });
 
+for (const action of ['add', 'remove']) {
+	test(`authored ${action} submit buttons retain native pointer and keyboard behavior`, async ({
+		page,
+	}) => {
+		await mount(page);
+		const host = page.locator('form-repeatable');
+		await host.getByRole('textbox').first().fill('Edited');
+		await page.evaluate((action) => {
+			const host = document.querySelector('form-repeatable');
+			const root = host.shadowRoot;
+			const form = document.createElement('form');
+			form.innerHTML = `<button type="submit" class="${action}" data-group-id="1" part="button add-button remove-button"><span>Save entry</span></button>`;
+			root.querySelector('[part="content"]').firstElementChild.append(
+				form,
+			);
+			window.actionState = {
+				clicks: 0,
+				submits: 0,
+				events: 0,
+				input: root.querySelector('input'),
+				controls: [...root.querySelectorAll('button')],
+			};
+			form.firstElementChild.addEventListener(
+				'click',
+				() => window.actionState.clicks++,
+			);
+			form.addEventListener('submit', (event) => {
+				event.preventDefault();
+				window.actionState.submits++;
+			});
+			host.addEventListener(
+				'form-repeatable:added',
+				() => window.actionState.events++,
+			);
+			host.addEventListener(
+				'form-repeatable:removed',
+				() => window.actionState.events++,
+			);
+		}, action);
+		const authored = host.getByRole('button', {
+			name: 'Save entry',
+			exact: true,
+		});
+		await authored.locator('span').click();
+		expect(await host.locator('[part="group"]').count()).toBe(2);
+		await authored.focus();
+		await page.keyboard.press('Enter');
+		const unchanged = await page.evaluate(() => {
+			const host = document.querySelector('form-repeatable');
+			const root = host.shadowRoot;
+			const state = window.actionState;
+			return {
+				clicks: state.clicks,
+				submits: state.submits,
+				events: state.events,
+				count: host.groupCount,
+				input: root.querySelector('input') === state.input,
+				controls: state.controls.every(
+					(button, index) =>
+						root.querySelectorAll('button')[index] === button,
+				),
+				values: new FormData(host.closest('form')).getAll('entries[]'),
+			};
+		});
+		expect(unchanged).toEqual({
+			clicks: 2,
+			submits: 2,
+			events: 0,
+			count: 2,
+			input: true,
+			controls: true,
+			values: ['Edited', 'Second'],
+		});
+		await host
+			.getByRole('button', { name: 'Add Another', exact: true })
+			.click();
+		expect(await host.locator('[part="group"]').count()).toBe(3);
+		await host
+			.getByRole('button', { name: 'Remove Entry 3', exact: true })
+			.click();
+		const afterCommands = await page.evaluate(() => {
+			const host = document.querySelector('form-repeatable');
+			return {
+				count: host.groupCount,
+				events: window.actionState.events,
+				values: new FormData(host.closest('form')).getAll('entries[]'),
+				focus: host.shadowRoot.activeElement?.getAttribute(
+					'aria-label',
+				),
+			};
+		});
+		expect(afterCommands).toEqual({
+			count: 2,
+			events: 2,
+			values: ['Edited', 'Second'],
+			focus: 'Remove Entry 2',
+		});
+	});
+}
+
 for (const action of ['remove', 'add']) {
 	test(`focus recovery ignores authored ${action} buttons with matching action classes`, async ({
 		page,
