@@ -231,6 +231,65 @@ test('reset clears dirty flags while preserving controls and authored form attri
 	expect(result.outside).toBe('Keep outside edit');
 });
 
+test('native reset preserves same-named radio groups with separate form owners', async ({
+	page,
+}) => {
+	const radios = (value, form = '') =>
+		`<input aria-label="${value}" type="radio" name="mode" value="${value}" checked ${form}><input aria-label="Other ${value}" type="radio" name="mode" value="Other ${value}" ${form}>`;
+	await page.route('**/test/reset-owners', (route) =>
+		route.fulfill({
+			contentType: 'text/html',
+			body: `<!doctype html><html lang="en"><title>Reset radio owners</title>
+			<script type="module" src="/define.js"></script>
+			<form id="outer"></form>
+			<div id="references"><form>${radios('A')}</form><form>${radios('B')}</form><form>${radios('Unowned')}</form></div>
+			<form-repeatable form="outer"><div>
+				<form id="owner-a">${radios('A', 'form="owner-a"')}</form>
+				<form id="owner-b">${radios('B')}</form>
+				${radios('Unowned', 'form=""')}
+			</div></form-repeatable></html>`,
+		}),
+	);
+	await page.goto('/test/reset-owners');
+	await expect(page.locator('form-repeatable button.add')).toBeVisible();
+	const result = await page.evaluate(async () => {
+		const host = document.querySelector('form-repeatable');
+		const controls = [...host.shadowRoot.querySelectorAll('input')];
+		const reference = [...document.querySelectorAll('#references input')];
+		const owners = controls.map((control) => control.form);
+		const attributes = controls.map((control) =>
+			control.getAttribute('form'),
+		);
+		for (const fields of [controls, reference]) {
+			for (const field of fields) field.checked = !field.defaultChecked;
+		}
+		for (const form of document.querySelectorAll('#references form'))
+			form.reset();
+		document.querySelector('#outer').reset();
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		return {
+			actual: controls.map((control) => control.checked),
+			native: reference.map((control) => control.checked),
+			ownersPreserved: controls.every(
+				(control, index) => control.form === owners[index],
+			),
+			attributes,
+			restoredAttributes: controls.map((control) =>
+				control.getAttribute('form'),
+			),
+			values: new FormData(document.querySelector('#outer')).getAll(
+				'mode',
+			),
+			formCount: host.shadowRoot.querySelectorAll('form').length,
+		};
+	});
+	expect(result.actual).toEqual(result.native);
+	expect(result.ownersPreserved).toBe(true);
+	expect(result.restoredAttributes).toEqual(result.attributes);
+	expect(result.values).toEqual(['A', 'B', 'Unowned']);
+	expect(result.formCount).toBe(2);
+});
+
 test('a canceled native reset preserves edited fields and cached values', async ({
 	page,
 }) => {

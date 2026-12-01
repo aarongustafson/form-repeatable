@@ -816,33 +816,44 @@ export class FormRepeatableElement extends HTMLElement {
 
 	// Form lifecycle callbacks
 	formResetCallback() {
-		const controls = this._groups.flatMap((group) =>
-			Array.from(
-				group.element.querySelectorAll('input, select, textarea'),
-			),
-		);
-		const forms = controls.map((control) => control.getAttribute('form'));
-		const form = this.ownerDocument.createElement('form');
-		let id = 'form-repeatable-reset';
-		while (
-			this.shadowRoot.getElementById(id) ||
-			this.shadowRoot.querySelector(`[form="${id}"]`)
-		) {
-			id += '-';
+		const controlsByForm = new Map();
+		for (const group of this._groups) {
+			for (const control of group.element.querySelectorAll(
+				'input, select, textarea',
+			)) {
+				const owner = control.form;
+				if (!controlsByForm.has(owner)) controlsByForm.set(owner, []);
+				controlsByForm.get(owner).push(control);
+			}
 		}
-		form.id = id;
-		form.hidden = true;
-		this.shadowRoot.append(form);
-		try {
-			for (const control of controls) control.setAttribute('form', id);
-			// Native reset also clears dirty flags without moving the controls.
-			HTMLFormElement.prototype.reset.call(form);
-		} finally {
-			controls.forEach((control, index) => {
-				if (forms[index] === null) control.removeAttribute('form');
-				else control.setAttribute('form', forms[index]);
-			});
-			this.shadowRoot.removeChild(form);
+		// Different form owners can have independent, same-named radio groups.
+		for (const controls of controlsByForm.values()) {
+			const forms = controls.map((control) =>
+				control.getAttribute('form'),
+			);
+			const form = this.ownerDocument.createElement('form');
+			let id = 'form-repeatable-reset';
+			while (
+				this.shadowRoot.getElementById(id) ||
+				this.shadowRoot.querySelector(`[form="${id}"]`)
+			) {
+				id += '-';
+			}
+			form.id = id;
+			form.hidden = true;
+			this.shadowRoot.append(form);
+			try {
+				for (const control of controls)
+					control.setAttribute('form', id);
+				// Native reset also clears dirty flags without moving the controls.
+				HTMLFormElement.prototype.reset.call(form);
+			} finally {
+				controls.forEach((control, index) => {
+					if (forms[index] === null) control.removeAttribute('form');
+					else control.setAttribute('form', forms[index]);
+				});
+				this.shadowRoot.removeChild(form);
+			}
 		}
 		this._updateFormValue();
 		clearTimeout(this._resetTimer);
