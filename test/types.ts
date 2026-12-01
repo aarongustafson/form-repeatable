@@ -31,3 +31,14 @@ component.removeAriaLabel = null;
 const name: string = component.removeAriaLabel;
 const refreshed: boolean = component.refreshLabels();
 console.log(name, refreshed);
+
+const added: FormRepeatableGroup | null = component.addGroup();
+const count: number = component.groupCount;
+if (added) {
+	const removed: boolean = component.removeGroup(added.id);
+	console.log(removed, count);
+}
+// @ts-expect-error Count is read-only state, not configuration.
+component.groupCount = 3;
+// @ts-expect-error IDs are numbers, not strings.
+component.removeGroup('2');
