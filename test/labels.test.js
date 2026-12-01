@@ -90,6 +90,43 @@ function mount() {
 	return element;
 }
 
+it('updates only generated controls when authored buttons reuse action classes', () => {
+	const element = document.createElement('form-repeatable');
+	element.innerHTML = `
+		<div><label>Entry 1</label>
+			<button class="add" type="button" aria-label="Authored add"><span>Choose</span></button>
+			<button class="remove" type="button" aria-label="Authored remove"><span>Clear</span></button>
+		</div>
+		<div><label>Entry 2</label></div>`;
+	document.body.append(element);
+	const root = element.shadowRoot;
+	const content = root.querySelector('[part="content"]');
+	const add = content.querySelector('.add');
+	const remove = content.querySelector('.remove');
+	for (const update of [
+		() => {},
+		() => {
+			element.addLabel = 'Add entry';
+			element.removeLabel = 'Delete';
+		},
+		() => {
+			element.max = 4;
+		},
+	]) {
+		update();
+		expect(add.innerHTML).toBe('<span>Choose</span>');
+		expect(remove.innerHTML).toBe('<span>Clear</span>');
+		expect(add.getAttribute('aria-label')).toBe('Authored add');
+		expect(remove.getAttribute('aria-label')).toBe('Authored remove');
+		expect(root.querySelector('[part~="add-button"]').textContent).toBe(
+			element.addLabel,
+		);
+		expect(root.querySelector('[part~="remove-button"]').textContent).toBe(
+			element.removeLabel,
+		);
+	}
+});
+
 it('updates label properties and attributes without replacing controls or resynchronizing form data', () => {
 	const element = mount();
 	const root = element.shadowRoot;

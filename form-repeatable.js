@@ -700,11 +700,14 @@ export class FormRepeatableElement extends HTMLElement {
 	}
 
 	_updateLabels() {
-		const add = this.shadowRoot.querySelector('button.add');
+		const groups = this.shadowRoot.querySelector('[part="groups"]');
+		const add = groups?.nextElementSibling?.querySelector(
+			':scope > button.add',
+		);
 		if (add) add.textContent = this._labels['add-label'];
-		for (const button of this.shadowRoot.querySelectorAll(
-			'button.remove',
-		)) {
+		for (const button of groups?.querySelectorAll(
+			':scope > [part="group"] > .group-controls > button.remove',
+		) || []) {
 			button.textContent = this._labels['remove-label'];
 			button.setAttribute(
 				'aria-label',
