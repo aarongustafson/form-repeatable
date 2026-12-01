@@ -144,6 +144,7 @@ export class FormRepeatableElement extends HTMLElement {
 		this._internals = this.attachInternals();
 		this._template = null;
 		this._groups = [];
+		this._sharedLabels = { ...labelDefaults };
 		this._labels = { ...labelDefaults };
 		this._nextId = 1;
 		this._disabled = false;
@@ -234,7 +235,9 @@ export class FormRepeatableElement extends HTMLElement {
 
 	// Getters
 	get addLabel() {
-		return this.getAttribute('add-label') || this._labels['add-label'];
+		return (
+			this.getAttribute('add-label') || this._sharedLabels['add-label']
+		);
 	}
 	set addLabel(value) {
 		if (value === null || value === undefined || value === '') {
@@ -246,7 +249,8 @@ export class FormRepeatableElement extends HTMLElement {
 
 	get removeLabel() {
 		return (
-			this.getAttribute('remove-label') || this._labels['remove-label']
+			this.getAttribute('remove-label') ||
+			this._sharedLabels['remove-label']
 		);
 	}
 	set removeLabel(value) {
@@ -261,8 +265,10 @@ export class FormRepeatableElement extends HTMLElement {
 	refreshLabels() {
 		if (!this.isConnected) return false;
 		let labels;
+		let shared;
 		try {
-			labels = { ...labelDefaults, ...sharedLabels(this.ownerDocument) };
+			shared = { ...labelDefaults, ...sharedLabels(this.ownerDocument) };
+			labels = { ...shared };
 			for (const name of Object.keys(labelDefaults)) {
 				labels[name] = this.getAttribute(name) || labels[name];
 			}
@@ -271,6 +277,7 @@ export class FormRepeatableElement extends HTMLElement {
 			console.error('form-repeatable: Could not refresh labels.', error);
 			return false;
 		}
+		this._sharedLabels = shared;
 		this._labels = labels;
 		this._updateLabels();
 		return true;
@@ -279,7 +286,7 @@ export class FormRepeatableElement extends HTMLElement {
 	get removeAriaLabel() {
 		return (
 			this.getAttribute('remove-aria-label') ||
-			this._labels['remove-aria-label']
+			this._sharedLabels['remove-aria-label']
 		);
 	}
 	set removeAriaLabel(value) {
@@ -760,11 +767,14 @@ export class FormRepeatableElement extends HTMLElement {
 	}
 
 	_updateLabels() {
-		const add = this.shadowRoot.querySelector('button.add');
+		const groups = this.shadowRoot.querySelector('[part="groups"]');
+		const add = groups?.nextElementSibling?.querySelector(
+			':scope > button.add',
+		);
 		if (add) add.textContent = this._labels['add-label'];
-		for (const button of this.shadowRoot.querySelectorAll(
-			'button.remove',
-		)) {
+		for (const button of groups?.querySelectorAll(
+			':scope > [part="group"] > .group-controls > button.remove',
+		) || []) {
 			button.textContent = this._labels['remove-label'];
 			button.setAttribute(
 				'aria-label',
