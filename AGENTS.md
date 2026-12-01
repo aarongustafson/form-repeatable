@@ -16,6 +16,9 @@ Read [the demo editing guide](demo/README.md) before changing demos or their tes
   shared tests or edit provenance to obtain a pass.
 - Do not change versions, publishing automation, tags, or releases without
   explicit direction.
+- Ordinary CI runs for every PR base; push runs remain limited to `main`.
+  GitHub-managed CodeQL has its own default/protected-base restrictions, so
+  verify applicable checks again after retargeting a stacked PR to `main`.
 
 When working in a checkout that includes `SETUP.md`, follow that guide for
 template setup changes. Generated components retain this file and the
