@@ -665,8 +665,9 @@ export class FormRepeatableElement extends HTMLElement {
 
 	// Render the shadow DOM
 	_render(focusedElement = this.shadowRoot.activeElement) {
+		const previousControls = this._getControls();
 		const focusedGroupIndex = focusedElement
-			? Array.from(this._getControls().groups?.children || []).findIndex(
+			? Array.from(previousControls.groups?.children || []).findIndex(
 					(group) => group.contains(focusedElement),
 				)
 			: -1;
@@ -750,14 +751,15 @@ export class FormRepeatableElement extends HTMLElement {
 			let target = focusedElement;
 			if (!this.shadowRoot.contains(target)) {
 				const { add, removes } = this._getControls();
-				target = focusedElement.matches('button.add')
-					? add || removes.at(-1)
-					: removes[
-							Math.min(
-								Math.max(focusedGroupIndex, 0),
-								removes.length - 1,
-							)
-						] || add;
+				target =
+					focusedElement === previousControls.add
+						? add || removes.at(-1)
+						: removes[
+								Math.min(
+									Math.max(focusedGroupIndex, 0),
+									removes.length - 1,
+								)
+							] || add;
 			}
 			target?.focus();
 		}

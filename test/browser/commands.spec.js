@@ -111,24 +111,27 @@ test('native disabled fieldsets block commands and re-enabling restores them', a
 	});
 });
 
-test('focus recovery ignores authored buttons with matching action classes', async ({
-	page,
-}) => {
-	await mount(page);
-	const result = await page.evaluate(() => {
-		const host = document.querySelector('form-repeatable');
-		host.addGroup();
-		const root = host.shadowRoot;
-		const authored = document.createElement('button');
-		authored.type = 'button';
-		authored.className = 'remove';
-		authored.textContent = 'Clear entry';
-		root.querySelector('[part="content"]').firstElementChild.append(
-			authored,
-		);
-		root.querySelectorAll('input')[1].focus();
-		host.removeGroup(2);
-		return root.activeElement?.dataset.groupId;
+for (const action of ['remove', 'add']) {
+	test(`focus recovery ignores authored ${action} buttons with matching action classes`, async ({
+		page,
+	}) => {
+		await mount(page);
+		const result = await page.evaluate((action) => {
+			const host = document.querySelector('form-repeatable');
+			host.addGroup();
+			const root = host.shadowRoot;
+			const authored = document.createElement('button');
+			authored.type = 'button';
+			authored.className = action;
+			authored.textContent = 'Clear entry';
+			root.querySelectorAll('[part="content"]')[
+				action === 'add' ? 1 : 0
+			].firstElementChild.append(authored);
+			root.querySelectorAll('input')[1].focus();
+			if (action === 'add') authored.focus();
+			host.removeGroup(2);
+			return root.activeElement?.dataset.groupId;
+		}, action);
+		expect(result).toBe('3');
 	});
-	expect(result).toBe('3');
-});
+}
