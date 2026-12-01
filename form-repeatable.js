@@ -666,9 +666,9 @@ export class FormRepeatableElement extends HTMLElement {
 	// Render the shadow DOM
 	_render(focusedElement = this.shadowRoot.activeElement) {
 		const focusedGroupIndex = focusedElement
-			? Array.from(
-					this.shadowRoot.querySelectorAll('[part="group"]'),
-				).findIndex((group) => group.contains(focusedElement))
+			? Array.from(this._getControls().groups?.children || []).findIndex(
+					(group) => group.contains(focusedElement),
+				)
 			: -1;
 		const canAdd = this.max === null || this._groups.length < this.max;
 		const canRemove = this._groups.length > this.min;
@@ -749,10 +749,7 @@ export class FormRepeatableElement extends HTMLElement {
 		if (focusedElement) {
 			let target = focusedElement;
 			if (!this.shadowRoot.contains(target)) {
-				const add = this.shadowRoot.querySelector('button.add');
-				const removes = Array.from(
-					this.shadowRoot.querySelectorAll('button.remove'),
-				);
+				const { add, removes } = this._getControls();
 				target = focusedElement.matches('button.add')
 					? add || removes.at(-1)
 					: removes[
@@ -766,15 +763,25 @@ export class FormRepeatableElement extends HTMLElement {
 		}
 	}
 
-	_updateLabels() {
+	_getControls() {
 		const groups = this.shadowRoot.querySelector('[part="groups"]');
-		const add = groups?.nextElementSibling?.querySelector(
-			':scope > button.add',
-		);
+		return {
+			groups,
+			add: groups?.nextElementSibling?.querySelector(
+				':scope > button.add',
+			),
+			removes: Array.from(
+				groups?.querySelectorAll(
+					':scope > [part="group"] > .group-controls > button.remove',
+				) || [],
+			),
+		};
+	}
+
+	_updateLabels() {
+		const { add, removes } = this._getControls();
 		if (add) add.textContent = this._labels['add-label'];
-		for (const button of groups?.querySelectorAll(
-			':scope > [part="group"] > .group-controls > button.remove',
-		) || []) {
+		for (const button of removes) {
 			button.textContent = this._labels['remove-label'];
 			button.setAttribute(
 				'aria-label',

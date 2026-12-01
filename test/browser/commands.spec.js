@@ -82,10 +82,19 @@ test('native disabled fieldsets block commands and re-enabling restores them', a
 		const fieldset = document.querySelector('fieldset');
 		fieldset.disabled = true;
 		const blocked = host.addGroup() === null && !host.removeGroup(2);
+		const initiallyDisabled = document.createElement('form-repeatable');
+		initiallyDisabled.innerHTML =
+			'<template><div><label>Entry<input></label></div></template>';
+		fieldset.append(initiallyDisabled);
+		const initializedWhileDisabled =
+			initiallyDisabled.groupCount === 1 &&
+			initiallyDisabled.addGroup() === null;
+		initiallyDisabled.remove();
 		fieldset.disabled = false;
 		const added = host.addGroup();
 		return {
 			blocked,
+			initializedWhileDisabled,
 			id: added?.id,
 			removed: host.removeGroup(added.id),
 			count: host.groupCount,
@@ -94,9 +103,32 @@ test('native disabled fieldsets block commands and re-enabling restores them', a
 	});
 	expect(result).toEqual({
 		blocked: true,
+		initializedWhileDisabled: true,
 		id: 3,
 		removed: true,
 		count: 2,
 		disabled: false,
 	});
+});
+
+test('focus recovery ignores authored buttons with matching action classes', async ({
+	page,
+}) => {
+	await mount(page);
+	const result = await page.evaluate(() => {
+		const host = document.querySelector('form-repeatable');
+		host.addGroup();
+		const root = host.shadowRoot;
+		const authored = document.createElement('button');
+		authored.type = 'button';
+		authored.className = 'remove';
+		authored.textContent = 'Clear entry';
+		root.querySelector('[part="content"]').firstElementChild.append(
+			authored,
+		);
+		root.querySelectorAll('input')[1].focus();
+		host.removeGroup(2);
+		return root.activeElement?.dataset.groupId;
+	});
+	expect(result).toBe('3');
 });
