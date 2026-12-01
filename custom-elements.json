@@ -8,7 +8,7 @@
 			"declarations": [
 				{
 					"kind": "class",
-					"description": "Manages repeatable groups in an open shadow root with native ElementInternals form participation. Preserves initialized groups across reconnection, reattaches listeners, refreshes wording, and resynchronizes form values without an added event. Disables current and rebuilt controls with a containing fieldset, then restores their previous disabled flags and refreshes form values on re-enable. Adopts a cached snapshot of accessible page stylesheets; does not inject a color palette.",
+					"description": "Manages repeatable groups in an open shadow root with native ElementInternals form participation. Preserves initialized groups across reconnection, reattaches listeners, refreshes wording, and resynchronizes form values without an added event. Disables current and rebuilt controls with a containing fieldset, then restores their previous disabled flags and refreshes form values on re-enable. Resets values, checked states, selected options, and dirty flags through native reset without moving controls or changing group count; refreshes form values immediately and after the native reset action, canceling pending reset work on disconnect. Adopts a cached snapshot of accessible page stylesheets; does not inject a color palette.",
 					"name": "FormRepeatableElement",
 					"members": [
 						{

@@ -149,6 +149,7 @@ export class FormRepeatableElement extends HTMLElement {
 		this._nextId = 1;
 		this._disabled = false;
 		this._disabledStates = new WeakMap();
+		this._resetTimer = null;
 		this._countRegex = /(.*)(\d+)(.*)/;
 		this._listenersInitialized = false;
 		this._handleShadowClick = this._handleShadowClick.bind(this);
@@ -207,6 +208,8 @@ export class FormRepeatableElement extends HTMLElement {
 	}
 
 	disconnectedCallback() {
+		clearTimeout(this._resetTimer);
+		this._resetTimer = null;
 		if (!this._listenersInitialized) {
 			return;
 		}
@@ -813,20 +816,51 @@ export class FormRepeatableElement extends HTMLElement {
 
 	// Form lifecycle callbacks
 	formResetCallback() {
-		// Reset all inputs to default values
-		this._groups.forEach((group) => {
-			const inputs = group.element.querySelectorAll(
+		const controlsByForm = new Map();
+		for (const group of this._groups) {
+			for (const control of group.element.querySelectorAll(
 				'input, select, textarea',
+			)) {
+				const owner = control.form;
+				if (!controlsByForm.has(owner)) controlsByForm.set(owner, []);
+				controlsByForm.get(owner).push(control);
+			}
+		}
+		// Different form owners can have independent, same-named radio groups.
+		for (const controls of controlsByForm.values()) {
+			const forms = controls.map((control) =>
+				control.getAttribute('form'),
 			);
-			inputs.forEach((input) => {
-				if (input.type === 'checkbox' || input.type === 'radio') {
-					input.checked = input.defaultChecked;
-				} else {
-					input.value = input.defaultValue;
-				}
-			});
-		});
+			const form = this.ownerDocument.createElement('form');
+			let id = 'form-repeatable-reset';
+			while (
+				this.shadowRoot.getElementById(id) ||
+				this.shadowRoot.querySelector(`[form="${id}"]`)
+			) {
+				id += '-';
+			}
+			form.id = id;
+			form.hidden = true;
+			this.shadowRoot.append(form);
+			try {
+				for (const control of controls)
+					control.setAttribute('form', id);
+				// Native reset also clears dirty flags without moving the controls.
+				HTMLFormElement.prototype.reset.call(form);
+			} finally {
+				controls.forEach((control, index) => {
+					if (forms[index] === null) control.removeAttribute('form');
+					else control.setAttribute('form', forms[index]);
+				});
+				this.shadowRoot.removeChild(form);
+			}
+		}
 		this._updateFormValue();
+		clearTimeout(this._resetTimer);
+		this._resetTimer = setTimeout(() => {
+			this._resetTimer = null;
+			this._updateFormValue();
+		}, 0);
 	}
 
 	formDisabledCallback(disabled) {
