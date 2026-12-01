@@ -22,13 +22,15 @@
 							"kind": "field",
 							"name": "addLabel",
 							"attribute": "add-label",
-							"type": { "text": "string" }
+							"type": { "text": "string" },
+							"description": "Instance Add wording, otherwise the last validated shared wording or built-in default. Assign null, undefined, or an empty string to remove the override; the getter remains a string."
 						},
 						{
 							"kind": "field",
 							"name": "removeLabel",
 							"attribute": "remove-label",
-							"type": { "text": "string" }
+							"type": { "text": "string" },
+							"description": "Instance Remove wording, otherwise the last validated shared wording or built-in default. Assign null, undefined, or an empty string to remove the override; the getter remains a string."
 						},
 						{
 							"kind": "field",
@@ -41,13 +43,15 @@
 							"kind": "field",
 							"name": "min",
 							"attribute": "min",
-							"type": { "text": "number" }
+							"type": { "text": "number" },
+							"description": "Reflected minimum. Assign null, undefined, or an empty string to remove the attribute and restore 1; the getter remains a number."
 						},
 						{
 							"kind": "field",
 							"name": "max",
 							"attribute": "max",
-							"type": { "text": "number | null" }
+							"type": { "text": "number | null" },
+							"description": "Reflected maximum. Assign null, undefined, or an empty string to remove the attribute and restore null (no limit); the getter remains number or null."
 						},
 						{
 							"kind": "method",

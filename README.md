@@ -204,6 +204,12 @@ starting count you need. See the [limits demo](./demo/index.html#team-members).
 | `min`             | `min`               |
 | `max`             | `max`               |
 
+Assign `null`, `undefined`, or `""` to any of these properties to remove its
+attribute. Labels fall back to the last validated shared wording or built-in
+defaults; `min` returns to `1`, and `max` returns to `null` (no limit).
+The TypeScript declarations accept these reset assignments while keeping label
+getters typed as `string`, `min` as `number`, and `max` as `number | null`.
+
 Properties assigned before upgrade are reapplied when the component connects.
 The package includes TypeScript declarations and an `HTMLElementTagNameMap`
 entry for `form-repeatable`.
