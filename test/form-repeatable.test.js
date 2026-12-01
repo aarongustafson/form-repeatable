@@ -411,6 +411,46 @@ describe('FormRepeatableElement', () => {
 			expect(element.max).toBe(5);
 		});
 
+		it.each(['3', '03', '0003'])(
+			'should accept a complete decimal digit string: %j',
+			(value) => {
+				const element = document.createElement('form-repeatable');
+				element.setAttribute('max', value);
+				expect(element.max).toBe(3);
+				expect(element.getAttribute('max')).toBe(value);
+			},
+		);
+
+		it.each([
+			'',
+			'3.5',
+			'3extra',
+			'3.0',
+			'3e2',
+			'+3',
+			'-3',
+			' 3',
+			'3 ',
+			'3\n',
+			'3\r\n',
+			'0x10',
+			'0b11',
+			'Infinity',
+			'NaN',
+			'3_000',
+			'9'.repeat(400),
+		])('should ignore an invalid raw max with a warning: %j', (value) => {
+			const spy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const element = document.createElement('form-repeatable');
+			element.setAttribute('max', value);
+			expect(element.max).toBe(null);
+			expect(element.getAttribute('max')).toBe(value);
+			expect(spy).toHaveBeenCalledWith(
+				`form-repeatable: Invalid max value "${value}". Ignoring max limit.`,
+			);
+			spy.mockRestore();
+		});
+
 		it('should reject max <= min', () => {
 			const spy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 

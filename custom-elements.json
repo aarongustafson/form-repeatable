@@ -150,7 +150,7 @@
 							"name": "max",
 							"type": { "text": "number | null" },
 							"default": "null",
-							"description": "Optional parsed integer limit greater than min. Add is hidden at that limit; unparseable or too-small limits warn and are ignored."
+							"description": "Optional decimal-digit integer limit greater than min; leading zeros are allowed. Add is hidden at that limit. Empty, non-digit, non-finite, or too-small limits warn and are ignored; an absent attribute means no limit."
 						}
 					],
 					"cssParts": [

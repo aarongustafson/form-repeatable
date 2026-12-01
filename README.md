@@ -185,10 +185,12 @@ group without a usable template.
 | `max`               | `number` | `null`              | Maximum number of groups (optional, must be > min). Add button is hidden when at maximum.                                                                                      |
 
 `min` must be a positive integer; invalid values fall back to `1` with a warning.
-Author `max` as an integer greater than `min`; invalid limits are ignored with
-a warning. The attribute parser uses `parseInt`, so some malformed `max` strings
-are truncated rather than rejected. Property setters accept positive integers
-and remove invalid limits.
+Author `max` using decimal digits only, with a value greater than `min`.
+Leading zeros are allowed. Empty values, signs, whitespace, fractions, and
+scientific or hexadecimal notation are invalid; invalid limits are ignored with
+a warning. Unlike the earlier `parseInt` behavior, strings such as `"3extra"`
+and `"3.5"` no longer impose a limit of `3`. An absent `max` means no limit.
+Property setters accept positive integers and remove invalid limits.
 
 Limits control adding and removing, not initial content: `min="2"` doesn’t
 create a second initial group, and `max` doesn’t trim authored groups. Supply the
