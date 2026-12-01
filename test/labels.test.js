@@ -90,6 +90,105 @@ function mount() {
 	return element;
 }
 
+it('clears contextual name overrides using shared defaults even when refresh cannot apply', () => {
+	const script = document.createElement('script');
+	script.type = 'application/json';
+	script.setAttribute('data-form-repeatable-config', '');
+	script.textContent = JSON.stringify({
+		'remove-aria-label': '{group}: {label}',
+	});
+	document.head.append(script);
+	const disconnected = mount();
+	disconnected.removeAriaLabel = '{label} local {group}';
+	disconnected.remove();
+	disconnected.removeAriaLabel = null;
+	expect(disconnected.removeAriaLabel).toBe('{group}: {label}');
+
+	const rejected = mount();
+	rejected.removeAriaLabel = '{label} local {group}';
+	script.textContent = '{';
+	vi.spyOn(console, 'error').mockImplementation(() => {});
+	rejected.removeAriaLabel = '';
+	expect(rejected.removeAriaLabel).toBe('{group}: {label}');
+	expect(
+		rejected.shadowRoot
+			.querySelector('button.remove')
+			.getAttribute('aria-label'),
+	).toBe('Remove local Entry 1');
+});
+
+it('falls back to shared defaults after clearing overrides even when disconnected or a refresh fails', () => {
+	const script = document.createElement('script');
+	script.type = 'application/json';
+	script.setAttribute('data-form-repeatable-config', '');
+	script.textContent = JSON.stringify({
+		'add-label': 'Shared add',
+		'remove-label': 'Shared remove',
+	});
+	document.head.append(script);
+	const disconnected = mount();
+	disconnected.addLabel = 'Local add';
+	disconnected.removeLabel = 'Local remove';
+	disconnected.remove();
+	disconnected.addLabel = null;
+	disconnected.removeLabel = '';
+	expect(disconnected.addLabel).toBe('Shared add');
+	expect(disconnected.removeLabel).toBe('Shared remove');
+
+	const rejected = mount();
+	rejected.addLabel = 'Local add';
+	rejected.removeLabel = 'Local remove';
+	script.textContent = '{';
+	vi.spyOn(console, 'error').mockImplementation(() => {});
+	rejected.addLabel = '';
+	rejected.removeLabel = null;
+	expect(rejected.addLabel).toBe('Shared add');
+	expect(rejected.removeLabel).toBe('Shared remove');
+	expect(rejected.shadowRoot.querySelector('button.add').textContent).toBe(
+		'Local add',
+	);
+	expect(rejected.shadowRoot.querySelector('button.remove').textContent).toBe(
+		'Local remove',
+	);
+});
+
+it('updates only generated controls when authored buttons reuse action classes', () => {
+	const element = document.createElement('form-repeatable');
+	element.innerHTML = `
+		<div><label>Entry 1</label>
+			<button class="add" type="button" aria-label="Authored add"><span>Choose</span></button>
+			<button class="remove" type="button" aria-label="Authored remove"><span>Clear</span></button>
+		</div>
+		<div><label>Entry 2</label></div>`;
+	document.body.append(element);
+	const root = element.shadowRoot;
+	const content = root.querySelector('[part="content"]');
+	const add = content.querySelector('.add');
+	const remove = content.querySelector('.remove');
+	for (const update of [
+		() => {},
+		() => {
+			element.addLabel = 'Add entry';
+			element.removeLabel = 'Delete';
+		},
+		() => {
+			element.max = 4;
+		},
+	]) {
+		update();
+		expect(add.innerHTML).toBe('<span>Choose</span>');
+		expect(remove.innerHTML).toBe('<span>Clear</span>');
+		expect(add.getAttribute('aria-label')).toBe('Authored add');
+		expect(remove.getAttribute('aria-label')).toBe('Authored remove');
+		expect(root.querySelector('[part~="add-button"]').textContent).toBe(
+			element.addLabel,
+		);
+		expect(root.querySelector('[part~="remove-button"]').textContent).toBe(
+			element.removeLabel,
+		);
+	}
+});
+
 it('updates label properties and attributes without replacing controls or resynchronizing form data', () => {
 	const element = mount();
 	const root = element.shadowRoot;

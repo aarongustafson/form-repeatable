@@ -254,6 +254,10 @@ the override. The existing getters return the authored instance value when
 present, otherwise the last applied shared value or built-in default. Shared
 values are not reflected into attributes.
 
+Clearing an override falls back to the last validated shared/default value even
+while disconnected or after a rejected refresh. After a rejected refresh, the
+visible controls still retain their last working wording until recovery.
+
 After editing the script, call `element.refreshLabels()` on each connected
 instance that should use the new wording. It returns `true` after applying all
 labels together, without rebuilding groups, changing focus, emitting group
