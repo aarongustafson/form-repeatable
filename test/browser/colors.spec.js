@@ -3,9 +3,31 @@ import { test, expect } from '@playwright/test';
 import { expectNativeFocus, readDemoStyles } from './demo-fixture.js';
 
 test.beforeEach(async ({ page }) => {
+	await page.addInitScript(() => {
+		localStorage.setItem('web-component-demo-tabs', 'off');
+	});
 	await page.route(
 		'https://cdn.jsdelivr.net/npm/microlighter@2.2.0/dist/**',
 		(route) => route.abort(),
+	);
+	await page.route(
+		'https://cdn.jsdelivr.net/npm/@aarongustafson/tabbed-interface@3.1.0/**',
+		async (route) => {
+			const name = new URL(route.request().url()).pathname
+				.split('/')
+				.at(-1);
+			expect(['define.js', 'tabbed-interface.js']).toContain(name);
+			await route.fulfill({
+				contentType: 'text/javascript',
+				body: await readFile(
+					new URL(
+						`../../node_modules/@aarongustafson/tabbed-interface/${name}`,
+						import.meta.url,
+					),
+					'utf8',
+				),
+			});
+		},
 	);
 });
 
@@ -149,6 +171,7 @@ async function demo(page, name = 'index.html') {
 		}),
 	);
 	await page.goto(`/demo/${name}`);
+	await expect(page.locator('#demo-tabs-controls')).toBeVisible();
 	await expect(
 		page
 			.locator('form-repeatable')
@@ -499,6 +522,7 @@ test('translated actions keep contextual names and keyboard focus', async ({
 		exact: true,
 	});
 	await add.focus();
+	await expect(add).toBeFocused();
 	await page.keyboard.press('Space');
 	await expect(add).toBeFocused();
 	const remove = host.getByRole('button', {
@@ -643,10 +667,14 @@ for (const name of ['index.html', 'esm.html', 'unpkg.html']) {
 					.poll(() =>
 						pair.evaluate((element) => {
 							const code = element
-								.querySelector(':scope > micro-lighter')
+								.querySelector(
+									':scope > tabbed-interface[data-demo-tabs] > micro-lighter',
+								)
 								.getBoundingClientRect();
 							const live = element
-								.querySelector(':scope > .demo')
+								.querySelector(
+									':scope > tabbed-interface[data-demo-tabs] > .demo',
+								)
 								.getBoundingClientRect();
 							return innerWidth >= 768
 								? code.right <= live.x + 1

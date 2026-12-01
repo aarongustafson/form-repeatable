@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Shared wording for form-repeatable</title>
+		<link rel="stylesheet" href="./demo-shell.css" />
+		<link rel="stylesheet" href="./styles.css" />
+		<script
+			type="application/json"
+			id="shared-label-config"
+			data-form-repeatable-config=""
+		>
+			{
+				"add-label": "Ajouter une entrée",
+				"remove-label": "Retirer",
+				"remove-aria-label": "{group} : {label}"
+			}
+		</script>
+	</head>
+	<body data-demo-page="full" data-syntax-theme="github">
+		<a class="skip-link" href="#main">Skip to examples</a>
+		<header>
+			<p class="eyebrow">Web component / Shared wording</p>
+			<h1>&lt;form-repeatable&gt;</h1>
+			<p class="lede">
+				Share French action wording across two forms, with one instance
+				override. See the <a href="../#shared-wording">README</a> for
+				configuration and precedence.
+			</p>
+			<nav aria-label="Component resources">
+				<a
+					href="https://github.com/aarongustafson/form-repeatable/blob/main/README.md"
+					>Read the README</a
+				>
+				<a href="./index.html">All examples</a>
+			</nav>
+			<div
+				id="demo-tabs-controls"
+				class="demo-tabs-controls"
+				hidden=""
+				data-code-label="Code"
+				data-live-label="Live example"
+				data-on-label="On"
+				data-off-label="Off"
+			>
+				<button
+					type="button"
+					aria-pressed="false"
+					aria-label="Use tabs for examples"
+				>
+					Use tabs for examples
+					<span data-tabs-state="" aria-hidden="true">Off</span>
+				</button>
+				<p>
+					Your choice is saved for other component demos on this site
+					that support tabs.
+				</p>
+			</div>
+			<p
+				id="demo-tabs-status"
+				class="enhancement-status"
+				role="status"
+				hidden=""
+				data-load-failure-message="Demo tabs could not load. Code and live examples remain available together."
+				data-preference-failure-message="Your browser could not save or read the tabs preference. Your choice still applies on this page."
+			></p>
+		</header>
+		<main id="main" tabindex="-1">
+			<p
+				id="microlighter-status"
+				class="enhancement-status"
+				role="status"
+				hidden=""
+				data-loading-message="Loading optional code highlighting and Copy controls."
+				data-failure-message="MicroLighter could not load. Code remains readable and selectable; the component loads independently."
+				data-theme-failure-message="Code highlighting and Copy controls are available, but the syntax theme could not load. The component loads independently."
+			></p>
+			<section class="demo-section" id="shared-french-wording">
+				<h2>Set wording once for the document</h2>
+				<p>
+					One inline JSON script supplies the buttons’ wording. The
+					guest form overrides only its Add label. The shared
+					<code>remove-aria-label</code> puts each field’s context
+					before the visible Remove wording. Add a second field to
+					hear the contextual name on a Remove button.
+				</p>
+				<p>
+					Choose shorter wording and apply it: the demo edits that
+					script and calls <code>refreshLabels()</code> on both
+					instances without replacing their fields. The invalid choice
+					deliberately supplies a number instead of a string; the
+					previous wording stays in place. Choose either valid option
+					to recover. Without JavaScript, the initial fields remain
+					editable.
+				</p>
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs="" presentation="linear"
+						><h3 hidden="" data-demo-tab="code">Code</h3>
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								lang="fr"
+								data-language="html"
+								aria-label="Code des libellés partagés"
+								tabindex="0"
+							><code><mark>&lt;script type="application/json" data-form-repeatable-config&gt;
+{
+  "add-label": "Ajouter une entrée",
+  "remove-label": "Retirer",
+  "remove-aria-label": "{group} : {label}"
+}
+&lt;/script&gt;</mark>
+
+<mark>&lt;form-repeatable id="shared-contacts" max="3"&gt;</mark>
+  &lt;div&gt;
+    &lt;label for="contact-1"&gt;Contact 1&lt;/label&gt;
+    &lt;input id="contact-1" name="contacts[]"&gt;
+  &lt;/div&gt;
+<mark>&lt;/form-repeatable&gt;</mark>
+
+<mark>&lt;form-repeatable id="shared-guests" max="3"
+  add-label="Ajouter une invitée"&gt;</mark>
+  &lt;div&gt;
+    &lt;label for="invitee-1"&gt;Invitée 1&lt;/label&gt;
+    &lt;input id="invitee-1" name="invitees[]"&gt;
+  &lt;/div&gt;
+<mark>&lt;/form-repeatable&gt;</mark>
+
+&lt;script type="module"&gt;
+  <mark>import '../define.js';</mark>
+  // Après avoir modifié le script JSON :
+  document.querySelectorAll('form-repeatable').forEach((element) =&gt; {
+    <mark>element.refreshLabels();</mark>
+  });
+&lt;/script&gt;</code></pre>
+						</micro-lighter>
+						<h3 hidden="" data-demo-tab="live">Live example</h3>
+						<div
+							class="demo"
+							data-demo-label="Exemple interactif"
+							lang="fr"
+						>
+							<form>
+								<fieldset>
+									<legend>Contacts</legend>
+									<form-repeatable
+										id="shared-contacts"
+										max="3"
+									>
+										<div>
+											<label for="contact-1"
+												>Contact 1</label
+											><input
+												id="contact-1"
+												name="contacts[]"
+											/>
+										</div>
+									</form-repeatable>
+								</fieldset>
+							</form>
+							<form>
+								<fieldset>
+									<legend>Invitées</legend>
+									<form-repeatable
+										id="shared-guests"
+										max="3"
+										add-label="Ajouter une invitée"
+									>
+										<div>
+											<label for="invitee-1"
+												>Invitée 1</label
+											><input
+												id="invitee-1"
+												name="invitees[]"
+											/>
+										</div>
+									</form-repeatable>
+								</fieldset>
+							</form>
+							<label for="shared-label-style"
+								>Style des libellés</label
+							>
+							<select id="shared-label-style">
+								<option value="full">Libellés complets</option>
+								<option value="short">Libellés courts</option>
+								<option value="invalid">
+									Configuration invalide
+								</option>
+							</select>
+							<button
+								id="apply-shared-labels"
+								type="button"
+								disabled=""
+							>
+								Appliquer les libellés
+							</button>
+							<p
+								id="shared-label-feedback"
+								role="status"
+								data-success-message="Libellés appliqués."
+								data-failure-message="Configuration invalide : les libellés précédents sont conservés."
+							>
+								Les champs restent modifiables sans JavaScript.
+							</p>
+						</div></tabbed-interface
+					>
+				</div>
+			</section>
+		</main>
+		<footer>
+			<p>
+				Made with ❤️ by
+				<a href="https://github.com/aarongustafson">Aaron Gustafson</a>.
+			</p>
+		</footer>
+		<script type="module" src="./api-examples.js"></script>
+		<script type="module" src="./code-examples.js"></script>
+	</body>
+</html>

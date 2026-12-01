@@ -12,7 +12,12 @@ it('trims block-edge margins inside demo sections', () => {
 	);
 });
 
-for (const file of ['index.html', 'esm.html', 'unpkg.html']) {
+for (const file of [
+	'index.html',
+	'esm.html',
+	'unpkg.html',
+	'shared-labels.html',
+]) {
 	it(`${file}: every authored example has a unique fragment destination`, async () => {
 		const window = new Window({
 			settings: {
