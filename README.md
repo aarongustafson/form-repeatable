@@ -307,9 +307,15 @@ component is disabled don’t retain that state automatically. Account for these
 limits if your application changes configuration while disabled.
 
 On disconnect, the component removes its shadow-root click, input, and change
-listeners. It doesn’t restore fields to the light DOM. Reconnection initializes
-again and can add a group; don’t assume detach/reattach is a state-preserving
-reset.
+listeners. It doesn’t restore fields to the light DOM. Reconnection preserves
+initialized groups, their IDs, controls, and entered values without firing a
+group event or creating another group. It reattaches listeners, refreshes the
+wording, and synchronizes current values with the containing form, including
+edits made while detached. If initial content was missing, supplying it before
+reconnection allows initialization to be retried.
+
+Removing a focused component from the document can lose native focus.
+Reconnection doesn’t restore that focus or take it away from another control.
 
 ## Methods
 
