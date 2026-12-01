@@ -84,13 +84,17 @@
 					"events": [
 						{
 							"name": "form-repeatable:added",
-							"type": { "text": "CustomEvent" },
-							"description": "Bubbling, composed event after adding a group. Detail contains group and groupCount."
+							"type": {
+								"text": "CustomEvent<FormRepeatableGroupEventDetail>"
+							},
+							"description": "Bubbling, composed, non-cancelable event after adding a group and updating DOM/form data. Detail contains a detached metadata snapshot { id, element, index } and groupCount; index is zero-based."
 						},
 						{
 							"name": "form-repeatable:removed",
-							"type": { "text": "CustomEvent" },
-							"description": "Bubbling, composed event after removing a group. Detail contains the removed group and remaining groupCount."
+							"type": {
+								"text": "CustomEvent<FormRepeatableGroupEventDetail>"
+							},
+							"description": "Bubbling, composed, non-cancelable event after removing a group and updating DOM/form data. Detail contains a detached metadata snapshot of the removed group, its zero-based index before removal, and the remaining groupCount."
 						}
 					],
 					"attributes": [

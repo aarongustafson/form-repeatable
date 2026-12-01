@@ -1,3 +1,14 @@
+export interface FormRepeatableGroup {
+	readonly id: number;
+	readonly element: Element;
+	readonly index: number;
+}
+
+export interface FormRepeatableGroupEventDetail {
+	readonly group: FormRepeatableGroup;
+	readonly groupCount: number;
+}
+
 export declare class FormRepeatableElement extends HTMLElement {
 	static formAssociated: boolean;
 	static resetGlobalStyles(): void;
@@ -13,6 +24,11 @@ export declare class FormRepeatableElement extends HTMLElement {
 }
 
 declare global {
+	interface HTMLElementEventMap {
+		'form-repeatable:added': CustomEvent<FormRepeatableGroupEventDetail>;
+		'form-repeatable:removed': CustomEvent<FormRepeatableGroupEventDetail>;
+	}
+
 	interface HTMLElementTagNameMap {
 		'form-repeatable': FormRepeatableElement;
 	}

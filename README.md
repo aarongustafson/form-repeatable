@@ -317,14 +317,22 @@ no public add/remove methods; use the generated buttons.
 
 The component fires custom events that you can listen to:
 
-| Event                     | Description                     | Detail                                  |
-| ------------------------- | ------------------------------- | --------------------------------------- |
-| `form-repeatable:added`   | Fired when a new group is added | `{ group: Object, groupCount: number }` |
-| `form-repeatable:removed` | Fired when a group is removed   | `{ group: Object, groupCount: number }` |
+| Event                     | Description                     | Detail                                          |
+| ------------------------- | ------------------------------- | ----------------------------------------------- |
+| `form-repeatable:added`   | Fired when a new group is added | `{ group: { id, element, index }, groupCount }` |
+| `form-repeatable:removed` | Fired when a group is removed   | `{ group: { id, element, index }, groupCount }` |
 
-Both events bubble and are composed (they cross shadow boundaries). `group`
-contains the group’s `id`, `element`, and `index`; `groupCount` is the current
-count. Creating a group from a template-only component also fires the added
+Both events bubble, are composed (they cross shadow boundaries), and are not
+cancelable. They fire synchronously after the DOM and cached form data update.
+`group` is a metadata snapshot: `id` is a stable number, `element` is the actual
+group `Element`, and `index` is its current zero-based position (before removal
+for a removed group). `groupCount` is the count after the operation.
+Later renumbering does not change an earlier snapshot, and changing its
+metadata does not change the component’s internal group records. The referenced
+element is still a live DOM object, not a clone. TypeScript treats snapshot
+metadata as read-only and infers both event detail types.
+
+Creating a group from a template-only component also fires the added
 event during initialization. Listen before registration if you need that event.
 
 ### Example Event Handling

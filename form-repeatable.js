@@ -520,7 +520,10 @@ export class FormRepeatableElement extends HTMLElement {
 			new CustomEvent('form-repeatable:added', {
 				bubbles: true,
 				composed: true,
-				detail: { group, groupCount: this._groups.length },
+				detail: {
+					group: { ...group },
+					groupCount: this._groups.length,
+				},
 			}),
 		);
 	}
@@ -564,7 +567,10 @@ export class FormRepeatableElement extends HTMLElement {
 			new CustomEvent('form-repeatable:removed', {
 				bubbles: true,
 				composed: true,
-				detail: { group: removed, groupCount: this._groups.length },
+				detail: {
+					group: { ...removed },
+					groupCount: this._groups.length,
+				},
 			}),
 		);
 	}
@@ -572,6 +578,7 @@ export class FormRepeatableElement extends HTMLElement {
 	// Renumber all groups sequentially
 	_renumberGroups() {
 		this._groups.forEach((group, index) => {
+			group.index = index;
 			const newNumber = index + 1;
 			this._updateGroupNumber(group.element, newNumber);
 		});
