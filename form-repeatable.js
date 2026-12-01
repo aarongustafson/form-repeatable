@@ -1,3 +1,42 @@
+const labelDefaults = {
+	'add-label': 'Add Another',
+	'remove-label': 'Remove',
+};
+const sharedConfigurations = new WeakMap();
+
+function sharedLabels(document) {
+	const scripts = document.querySelectorAll('[data-form-repeatable-config]');
+	if (scripts.length > 1)
+		throw new Error(
+			'Use one form-repeatable configuration script per document.',
+		);
+	if (!scripts.length) return {};
+	const script = scripts[0];
+	if (
+		script.localName !== 'script' ||
+		script.type.trim().toLowerCase() !== 'application/json' ||
+		script.hasAttribute('src') ||
+		script.getAttribute('data-form-repeatable-config') !== ''
+	)
+		throw new Error(
+			'Use an inline application/json script with an empty data-form-repeatable-config marker.',
+		);
+	const text = script.textContent;
+	const cached = sharedConfigurations.get(script);
+	if (cached?.text === text) return cached.labels;
+	const labels = JSON.parse(text);
+	if (!labels || typeof labels !== 'object' || Array.isArray(labels))
+		throw new Error('Shared labels must be an object.');
+	for (const [name, value] of Object.entries(labels)) {
+		if (!Object.hasOwn(labelDefaults, name))
+			throw new Error(`Unknown shared label: ${name}.`);
+		if (typeof value !== 'string' || !value.trim())
+			throw new Error(`${name} must be a nonempty string.`);
+	}
+	sharedConfigurations.set(script, { text, labels });
+	return labels;
+}
+
 /**
  * FormRepeatableElement - A web component that enables you to control the duplication of fields.
  * Single-instance component that manages repeatable field groups internally.
@@ -91,6 +130,8 @@ export class FormRepeatableElement extends HTMLElement {
 		this._internals = this.attachInternals();
 		this._template = null;
 		this._groups = [];
+		this._sharedLabels = { ...labelDefaults };
+		this._labels = { ...labelDefaults };
 		this._nextId = 1;
 		this._countRegex = /(.*)(\d+)(.*)/;
 		this._listenersInitialized = false;
@@ -125,6 +166,7 @@ export class FormRepeatableElement extends HTMLElement {
 		this.__upgradeProperty('min');
 		this.__upgradeProperty('max');
 
+		this.refreshLabels();
 		this._extractTemplate();
 		this._initializeGroups();
 		this._render();
@@ -167,7 +209,7 @@ export class FormRepeatableElement extends HTMLElement {
 		}
 		if (this.shadowRoot.children.length > 0) {
 			if (name === 'add-label' || name === 'remove-label') {
-				this._updateLabels();
+				this.refreshLabels();
 				return;
 			}
 			this._render();
@@ -177,7 +219,9 @@ export class FormRepeatableElement extends HTMLElement {
 
 	// Getters
 	get addLabel() {
-		return this.getAttribute('add-label') || 'Add Another';
+		return (
+			this.getAttribute('add-label') || this._sharedLabels['add-label']
+		);
 	}
 	set addLabel(value) {
 		if (value === null || value === undefined || value === '') {
@@ -188,7 +232,10 @@ export class FormRepeatableElement extends HTMLElement {
 	}
 
 	get removeLabel() {
-		return this.getAttribute('remove-label') || 'Remove';
+		return (
+			this.getAttribute('remove-label') ||
+			this._sharedLabels['remove-label']
+		);
 	}
 	set removeLabel(value) {
 		if (value === null || value === undefined || value === '') {
@@ -196,6 +243,27 @@ export class FormRepeatableElement extends HTMLElement {
 		} else {
 			this.setAttribute('remove-label', String(value));
 		}
+	}
+
+	/** Apply current document and instance wording without rebuilding groups. */
+	refreshLabels() {
+		if (!this.isConnected) return false;
+		let labels;
+		let shared;
+		try {
+			shared = { ...labelDefaults, ...sharedLabels(this.ownerDocument) };
+			labels = { ...shared };
+			for (const name of Object.keys(labelDefaults)) {
+				labels[name] = this.getAttribute(name) || labels[name];
+			}
+		} catch (error) {
+			console.error('form-repeatable: Could not refresh labels.', error);
+			return false;
+		}
+		this._sharedLabels = shared;
+		this._labels = labels;
+		this._updateLabels();
+		return true;
 	}
 
 	_handleShadowClick(event) {
@@ -643,11 +711,11 @@ export class FormRepeatableElement extends HTMLElement {
 		const add = groups?.nextElementSibling?.querySelector(
 			':scope > button.add',
 		);
-		if (add) add.textContent = this.addLabel;
+		if (add) add.textContent = this._labels['add-label'];
 		for (const button of groups?.querySelectorAll(
 			':scope > [part="group"] > .group-controls > button.remove',
 		) || []) {
-			button.textContent = this.removeLabel;
+			button.textContent = this._labels['remove-label'];
 			button.setAttribute(
 				'aria-label',
 				this._getRemoveLabel(button.closest('[part="group"]')),
@@ -662,9 +730,9 @@ export class FormRepeatableElement extends HTMLElement {
 		const labelText = (label || legend)?.textContent.trim();
 
 		if (labelText) {
-			return `${this.removeLabel} ${labelText}`;
+			return `${this._labels['remove-label']} ${labelText}`;
 		}
-		return this.removeLabel;
+		return this._labels['remove-label'];
 	}
 
 	// Form lifecycle callbacks

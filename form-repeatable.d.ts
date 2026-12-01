@@ -5,6 +5,7 @@ export declare class FormRepeatableElement extends HTMLElement {
 	removeLabel: string;
 	min: number;
 	max: number | null;
+	refreshLabels(): boolean;
 	formResetCallback(): void;
 	formDisabledCallback(disabled: boolean): void;
 }

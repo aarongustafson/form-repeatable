@@ -44,6 +44,12 @@
 						},
 						{
 							"kind": "method",
+							"name": "refreshLabels",
+							"description": "Validates and applies current document defaults and instance label overrides in place. Returns false while disconnected or after a reported configuration error, retaining the last working wording.",
+							"return": { "type": { "text": "boolean" } }
+						},
+						{
+							"kind": "method",
 							"name": "resetGlobalStyles",
 							"static": true,
 							"description": "Clears the page-stylesheet cache for future instances; existing shadow roots are not refreshed.",
