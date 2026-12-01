@@ -183,9 +183,11 @@ export class FormRepeatableElement extends HTMLElement {
 		this.__upgradeProperty('max');
 
 		this.refreshLabels();
-		this._extractTemplate();
-		this._initializeGroups();
-		this._render();
+		if (this._groups.length === 0) {
+			this._extractTemplate();
+			this._initializeGroups();
+			this._render();
+		}
 		this._updateFormValue();
 
 		if (!this._listenersInitialized) {
