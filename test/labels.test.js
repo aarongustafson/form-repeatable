@@ -90,6 +90,33 @@ function mount() {
 	return element;
 }
 
+it('clears contextual name overrides using shared defaults even when refresh cannot apply', () => {
+	const script = document.createElement('script');
+	script.type = 'application/json';
+	script.setAttribute('data-form-repeatable-config', '');
+	script.textContent = JSON.stringify({
+		'remove-aria-label': '{group}: {label}',
+	});
+	document.head.append(script);
+	const disconnected = mount();
+	disconnected.removeAriaLabel = '{label} local {group}';
+	disconnected.remove();
+	disconnected.removeAriaLabel = null;
+	expect(disconnected.removeAriaLabel).toBe('{group}: {label}');
+
+	const rejected = mount();
+	rejected.removeAriaLabel = '{label} local {group}';
+	script.textContent = '{';
+	vi.spyOn(console, 'error').mockImplementation(() => {});
+	rejected.removeAriaLabel = '';
+	expect(rejected.removeAriaLabel).toBe('{group}: {label}');
+	expect(
+		rejected.shadowRoot
+			.querySelector('button.remove')
+			.getAttribute('aria-label'),
+	).toBe('Remove local Entry 1');
+});
+
 it('falls back to shared defaults after clearing overrides even when disconnected or a refresh fails', () => {
 	const script = document.createElement('script');
 	script.type = 'application/json';
@@ -219,4 +246,34 @@ it('treats action labels and authored group context as literal text on initial a
 	element.max = 4;
 	expect(root.querySelector('button.add').textContent).toBe(text);
 	expect(root.querySelector('button b, button i')).toBeNull();
+});
+
+it('reorders contextual names with shared defaults, instance overrides, and single-pass literal substitutions', () => {
+	configure({
+		'remove-label': 'Retirer {group}',
+		'remove-aria-label': '{group} : {label}',
+	});
+	const element = mount();
+	const button = element.shadowRoot.querySelector('button.remove');
+	expect(button.getAttribute('aria-label')).toBe('Entry 1 : Retirer {group}');
+	element.removeAriaLabel = '{label} / {group}';
+	expect(element.getAttribute('remove-aria-label')).toBe('{label} / {group}');
+	expect(button.getAttribute('aria-label')).toBe('Retirer {group} / Entry 1');
+	element.removeAriaLabel = null;
+	expect(button.getAttribute('aria-label')).toBe('Entry 1 : Retirer {group}');
+});
+
+it('keeps working contextual names after invalid instance templates and supports groups without context', () => {
+	const element = mount();
+	const report = vi.spyOn(console, 'error').mockImplementation(() => {});
+	const button = element.shadowRoot.querySelector('button.remove');
+	for (const value of ['{group}', '{label} {unknown}', ' ']) {
+		element.setAttribute('remove-aria-label', value);
+		expect(button.getAttribute('aria-label')).toBe('Remove Entry 1');
+	}
+	expect(report).toHaveBeenCalledTimes(3);
+	element.removeAriaLabel = '';
+	element.shadowRoot.querySelector('label').remove();
+	expect(element.refreshLabels()).toBe(true);
+	expect(button.getAttribute('aria-label')).toBe('Remove');
 });

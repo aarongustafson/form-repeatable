@@ -32,6 +32,13 @@
 						},
 						{
 							"kind": "field",
+							"name": "removeAriaLabel",
+							"attribute": "remove-aria-label",
+							"type": { "text": "string" },
+							"description": "Authored contextual Remove name, otherwise the last applied shared/default template. Nullish or empty assignments remove the instance override."
+						},
+						{
+							"kind": "field",
 							"name": "min",
 							"attribute": "min",
 							"type": { "text": "number" }
@@ -98,6 +105,12 @@
 							"type": { "text": "string" },
 							"default": "\"Remove\"",
 							"description": "Visible plain-text Remove label, also combined with the group's first label or legend to name its action. Updates existing controls in place."
+						},
+						{
+							"name": "remove-aria-label",
+							"type": { "text": "string" },
+							"default": "\"{label} {group}\"",
+							"description": "Complete plain-text contextual name. Requires {label} for the visible Remove wording; {group} inserts first label/legend text or an empty string. Unknown tokens are reported and working wording is retained."
 						},
 						{
 							"name": "min",

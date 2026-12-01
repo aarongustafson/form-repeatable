@@ -1,8 +1,20 @@
 const labelDefaults = {
 	'add-label': 'Add Another',
 	'remove-label': 'Remove',
+	'remove-aria-label': '{label} {group}',
 };
 const sharedConfigurations = new WeakMap();
+
+function validateRemoveTemplate(template) {
+	if (!template.includes('{label}'))
+		throw new Error('remove-aria-label must include {label}.');
+	for (const [, token] of template.matchAll(/\{([^{}]*)\}/g)) {
+		if (!['label', 'group'].includes(token))
+			throw new Error(
+				`Unsupported token {${token}} in remove-aria-label.`,
+			);
+	}
+}
 
 function sharedLabels(document) {
 	const scripts = document.querySelectorAll('[data-form-repeatable-config]');
@@ -32,6 +44,7 @@ function sharedLabels(document) {
 			throw new Error(`Unknown shared label: ${name}.`);
 		if (typeof value !== 'string' || !value.trim())
 			throw new Error(`${name} must be a nonempty string.`);
+		if (name === 'remove-aria-label') validateRemoveTemplate(value);
 	}
 	sharedConfigurations.set(script, { text, labels });
 	return labels;
@@ -45,6 +58,7 @@ function sharedLabels(document) {
  *
  * @attr {string} add-label - Custom label for the "Add" button (default: "Add Another")
  * @attr {string} remove-label - Custom label for the "Remove" button (default: "Remove")
+ * @attr {string} remove-aria-label - Complete contextual name using {label} and optional {group}
  * @attr {number} min - Minimum number of repeatable fields (default: 1, must be > 0)
  * @attr {number} max - Maximum number of repeatable fields (optional, must be > min)
  *
@@ -72,7 +86,7 @@ export class FormRepeatableElement extends HTMLElement {
 	static _globalStylesInitialized = false;
 
 	static get observedAttributes() {
-		return ['add-label', 'remove-label', 'min', 'max'];
+		return [...Object.keys(labelDefaults), 'min', 'max'];
 	}
 
 	/**
@@ -163,6 +177,7 @@ export class FormRepeatableElement extends HTMLElement {
 	connectedCallback() {
 		this.__upgradeProperty('addLabel');
 		this.__upgradeProperty('removeLabel');
+		this.__upgradeProperty('removeAriaLabel');
 		this.__upgradeProperty('min');
 		this.__upgradeProperty('max');
 
@@ -208,7 +223,7 @@ export class FormRepeatableElement extends HTMLElement {
 			return;
 		}
 		if (this.shadowRoot.children.length > 0) {
-			if (name === 'add-label' || name === 'remove-label') {
+			if (Object.hasOwn(labelDefaults, name)) {
 				this.refreshLabels();
 				return;
 			}
@@ -256,6 +271,7 @@ export class FormRepeatableElement extends HTMLElement {
 			for (const name of Object.keys(labelDefaults)) {
 				labels[name] = this.getAttribute(name) || labels[name];
 			}
+			validateRemoveTemplate(labels['remove-aria-label']);
 		} catch (error) {
 			console.error('form-repeatable: Could not refresh labels.', error);
 			return false;
@@ -264,6 +280,20 @@ export class FormRepeatableElement extends HTMLElement {
 		this._labels = labels;
 		this._updateLabels();
 		return true;
+	}
+
+	get removeAriaLabel() {
+		return (
+			this.getAttribute('remove-aria-label') ||
+			this._sharedLabels['remove-aria-label']
+		);
+	}
+	set removeAriaLabel(value) {
+		if (value === null || value === undefined || value === '') {
+			this.removeAttribute('remove-aria-label');
+		} else {
+			this.setAttribute('remove-aria-label', String(value));
+		}
 	}
 
 	_handleShadowClick(event) {
@@ -729,10 +759,13 @@ export class FormRepeatableElement extends HTMLElement {
 		const legend = element.querySelector('legend');
 		const labelText = (label || legend)?.textContent.trim();
 
-		if (labelText) {
-			return `${this._labels['remove-label']} ${labelText}`;
-		}
-		return this._labels['remove-label'];
+		return this._labels['remove-aria-label']
+			.replace(/\{(label|group)\}/g, (_, token) =>
+				token === 'label'
+					? this._labels['remove-label']
+					: labelText || '',
+			)
+			.trim();
 	}
 
 	// Form lifecycle callbacks
