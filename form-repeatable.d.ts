@@ -12,12 +12,16 @@ export interface FormRepeatableGroupEventDetail {
 export declare class FormRepeatableElement extends HTMLElement {
 	static formAssociated: boolean;
 	static resetGlobalStyles(): void;
-	addLabel: string;
-	removeLabel: string;
+	get addLabel(): string;
+	set addLabel(value: string | null | undefined);
+	get removeLabel(): string;
+	set removeLabel(value: string | null | undefined);
 	get removeAriaLabel(): string;
 	set removeAriaLabel(value: string | null | undefined);
-	min: number;
-	max: number | null;
+	get min(): number;
+	set min(value: number | '' | null | undefined);
+	get max(): number | null;
+	set max(value: number | '' | null | undefined);
 	refreshLabels(): boolean;
 	readonly groupCount: number;
 	addGroup(): FormRepeatableGroup | null;
