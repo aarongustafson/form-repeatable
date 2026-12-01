@@ -1,5 +1,6 @@
 {
 	"index.html": "full",
 	"esm.html": "full",
-	"unpkg.html": "full"
+	"unpkg.html": "full",
+	"shared-labels.html": "full"
 }

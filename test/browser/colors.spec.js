@@ -3,6 +3,9 @@ import { test, expect } from '@playwright/test';
 import { expectNativeFocus, readDemoStyles } from './demo-fixture.js';
 
 test.beforeEach(async ({ page }) => {
+	await page.addInitScript(() => {
+		localStorage.setItem('web-component-demo-tabs', 'off');
+	});
 	await page.route(
 		'https://cdn.jsdelivr.net/npm/microlighter@2.2.0/dist/**',
 		(route) => route.abort(),
@@ -643,10 +646,14 @@ for (const name of ['index.html', 'esm.html', 'unpkg.html']) {
 					.poll(() =>
 						pair.evaluate((element) => {
 							const code = element
-								.querySelector(':scope > micro-lighter')
+								.querySelector(
+									':scope > tabbed-interface[data-demo-tabs] > micro-lighter',
+								)
 								.getBoundingClientRect();
 							const live = element
-								.querySelector(':scope > .demo')
+								.querySelector(
+									':scope > tabbed-interface[data-demo-tabs] > .demo',
+								)
 								.getBoundingClientRect();
 							return innerWidth >= 768
 								? code.right <= live.x + 1
