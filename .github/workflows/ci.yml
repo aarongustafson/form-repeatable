@@ -35,6 +35,9 @@ jobs:
             - name: Run tests
               run: npm run test:run
 
+            - name: Check declarations
+              run: npm run test:types
+
             - name: Install browser engines
               if: matrix.node-version == '22.x'
               run: npx playwright install --with-deps chromium firefox webkit
