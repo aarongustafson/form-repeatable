@@ -19,6 +19,9 @@ export declare class FormRepeatableElement extends HTMLElement {
 	min: number;
 	max: number | null;
 	refreshLabels(): boolean;
+	readonly groupCount: number;
+	addGroup(): FormRepeatableGroup | null;
+	removeGroup(id: number): boolean;
 	formResetCallback(): void;
 	formDisabledCallback(disabled: boolean): void;
 }

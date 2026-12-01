@@ -305,9 +305,51 @@ reset.
 
 ## Methods
 
-`FormRepeatableElement.resetGlobalStyles()` clears the page stylesheet snapshot
-for future instances only. It doesn’t refresh existing shadow roots. There are
-no public add/remove methods; use the generated buttons.
+Use `groupCount` to read the current number of groups. It is read-only and has no
+matching attribute.
+
+### `addGroup()`
+
+Adds a group using the same DOM, form-data, and event updates as the generated
+Add button. Returns a metadata snapshot `{ id, element, index }`, or `null` when
+disconnected, disabled by a fieldset, at `max`, or missing a template. A missing
+template is also reported in the console.
+
+The snapshot describes the addition before synchronous event listeners run.
+A listener can remove that group before the method returns, so check
+`snapshot.element.isConnected` if your next action depends on it remaining
+in the document.
+
+### `removeGroup(id)`
+
+Removes the group with that stable numeric ID, not its index. Returns `true`
+when removed, or `false` when disconnected, disabled by a fieldset, at `min`,
+or the ID is unknown. IDs must be positive safe integers; other values throw
+`TypeError` rather than being coerced.
+
+```js
+const repeatable = document.querySelector('form-repeatable');
+const added = repeatable.addGroup();
+if (added) {
+  console.log(repeatable.groupCount);
+  repeatable.removeGroup(added.id);
+}
+```
+
+Both commands preserve focus on surviving controls where possible. Removing
+focused content moves focus to the next surviving Remove button (or the previous
+one when removing the last group), falling back to Add at the minimum. Blocked
+commands do not change form data or fire group events.
+
+### `refreshLabels()`
+
+Re-reads the shared and instance wording and applies it in place. See
+[Shared wording](#shared-wording) for precedence and error recovery.
+
+### `FormRepeatableElement.resetGlobalStyles()`
+
+Clears the page stylesheet snapshot for future instances only. It doesn’t
+refresh existing shadow roots.
 
 ## Events
 

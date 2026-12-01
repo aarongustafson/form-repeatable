@@ -56,6 +56,30 @@
 							"return": { "type": { "text": "boolean" } }
 						},
 						{
+							"kind": "field",
+							"name": "groupCount",
+							"readonly": true,
+							"type": { "text": "number" },
+							"description": "Current number of groups; read-only state."
+						},
+						{
+							"kind": "method",
+							"name": "addGroup",
+							"description": "Adds through the generated-button transition. Returns metadata captured before synchronous event listeners run, or null when disconnected, disabled, at max, or missing a template (reported as an error). Preserves existing focus where possible.",
+							"return": {
+								"type": { "text": "FormRepeatableGroup | null" }
+							}
+						},
+						{
+							"kind": "method",
+							"name": "removeGroup",
+							"description": "Removes the stable numeric ID through the generated-button transition. Returns false when disconnected, disabled, at min, or the ID is unknown. Throws TypeError for IDs that are not positive safe integers. Recovers focus when removing focused content.",
+							"parameters": [
+								{ "name": "id", "type": { "text": "number" } }
+							],
+							"return": { "type": { "text": "boolean" } }
+						},
+						{
 							"kind": "method",
 							"name": "resetGlobalStyles",
 							"static": true,

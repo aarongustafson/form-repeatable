@@ -146,6 +146,7 @@ export class FormRepeatableElement extends HTMLElement {
 		this._groups = [];
 		this._labels = { ...labelDefaults };
 		this._nextId = 1;
+		this._disabled = false;
 		this._countRegex = /(.*)(\d+)(.*)/;
 		this._listenersInitialized = false;
 		this._handleShadowClick = this._handleShadowClick.bind(this);
@@ -287,6 +288,25 @@ export class FormRepeatableElement extends HTMLElement {
 		} else {
 			this.setAttribute('remove-aria-label', String(value));
 		}
+	}
+
+	get groupCount() {
+		return this._groups.length;
+	}
+
+	addGroup() {
+		if (!this.isConnected || this._disabled) return null;
+		return this._addGroup();
+	}
+
+	removeGroup(id) {
+		if (!Number.isSafeInteger(id) || id < 1) {
+			throw new TypeError(
+				'form-repeatable: removeGroup(id) requires a positive safe integer.',
+			);
+		}
+		if (!this.isConnected || this._disabled) return false;
+		return this._removeGroup(id);
 	}
 
 	_handleShadowClick(event) {
@@ -483,14 +503,14 @@ export class FormRepeatableElement extends HTMLElement {
 	// Add a new group
 	_addGroup(focusedElement) {
 		if (this.max !== null && this._groups.length >= this.max) {
-			return;
+			return null;
 		}
 
 		if (!this._template) {
 			console.error(
 				'form-repeatable: Cannot add group without a template',
 			);
-			return;
+			return null;
 		}
 
 		const newElement = this._template.cloneNode(true);
@@ -509,16 +529,18 @@ export class FormRepeatableElement extends HTMLElement {
 		this._render(focusedElement);
 		this._updateFormValue();
 
+		const snapshot = { ...group };
 		this.dispatchEvent(
 			new CustomEvent('form-repeatable:added', {
 				bubbles: true,
 				composed: true,
 				detail: {
-					group: { ...group },
+					group: { ...snapshot },
 					groupCount: this._groups.length,
 				},
 			}),
 		);
+		return snapshot;
 	}
 
 	// Fill template placeholders with actual values
@@ -542,10 +564,10 @@ export class FormRepeatableElement extends HTMLElement {
 	// Remove a group
 	_removeGroup(groupId, focusedElement) {
 		const index = this._groups.findIndex((g) => g.id === groupId);
-		if (index === -1) return;
+		if (index === -1) return false;
 
 		if (this._groups.length <= this.min) {
-			return;
+			return false;
 		}
 
 		const [removed] = this._groups.splice(index, 1);
@@ -566,6 +588,7 @@ export class FormRepeatableElement extends HTMLElement {
 				},
 			}),
 		);
+		return true;
 	}
 
 	// Renumber all groups sequentially
@@ -784,6 +807,7 @@ export class FormRepeatableElement extends HTMLElement {
 	}
 
 	formDisabledCallback(disabled) {
+		this._disabled = disabled;
 		this._groups.forEach((group) => {
 			const inputs = group.element.querySelectorAll(
 				'input, select, textarea, button',
