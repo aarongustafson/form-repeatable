@@ -4,12 +4,15 @@ for (const explicit of [true, false]) {
 	test(`${explicit ? 'explicit' : 'inferred'} full group numbers preserve identifiers, native references and unrelated defaults past ten groups`, async ({
 		page,
 	}) => {
-		const group = (number) => `<div class="layout-2026" data-url="/v2/2026">
-			<label for="entry-${number}"><strong>Entry ${number}</strong></label>
+		const group = (number) => {
+			const text = String(number);
+			return `<div class="layout-2026" data-url="/v2/2026">
+			<label for="entry-${number}"><strong>Entry ${text.slice(0, -1)}</strong><em>${text.slice(-1)}</em></label>
 			<input id="entry-${number}" name="entries[${number}]" value="555-0100"
 				aria-describedby="hint-${number} external-9">
 			<p id="hint-${number}">Guidance for 2026</p>
 		</div>`;
+		};
 		await page.route('**/test/numbering', (route) =>
 			route.fulfill({
 				contentType: 'text/html',
@@ -39,6 +42,7 @@ for (const explicit of [true, false]) {
 			const input = last.querySelector('input');
 			const label = input.labels[0];
 			const strong = label.querySelector('strong');
+			const em = label.querySelector('em');
 			const snapshot = [];
 			element.addEventListener('form-repeatable:removed', (event) => {
 				snapshot.push({
@@ -56,6 +60,7 @@ for (const explicit of [true, false]) {
 				last.querySelector('input') === input &&
 				input.labels[0] === label &&
 				label.querySelector('strong') === strong &&
+				label.querySelector('em') === em &&
 				element.shadowRoot.activeElement === input;
 			const lastBeforeAdd = {
 				id: Number(last.closest('[part="group"]').dataset.groupId),
@@ -74,9 +79,10 @@ for (const explicit of [true, false]) {
 				ids: fields.map((field) => field.id),
 				names: fields.map((field) => field.name),
 				labelsMatch: fields.every(
-					(field) =>
+					(field, index) =>
 						field.labels.length === 1 &&
-						field.labels[0].htmlFor === field.id,
+						field.labels[0].htmlFor === field.id &&
+						field.labels[0].textContent === `Entry ${index + 1}`,
 				),
 				referencesMatch: fields.every(
 					(field, index) =>

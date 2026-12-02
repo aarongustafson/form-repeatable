@@ -169,7 +169,7 @@ IDs, and label `for` values change when groups are removed and renumbered.
 Automatic numbering recognizes a complete trailing number in an `id` or
 `name`, including indexed names such as `entries[1]`. That number must match
 the authored group’s one-based position. It also recognizes a matching trailing
-number in the final label/legend text node. Author initial groups sequentially,
+number at the end of the combined eligible label/legend text. Author initial groups sequentially,
 starting at `1`; use `{n}` when numbering belongs elsewhere in a string.
 Label `for` and other ID references, such as `aria-describedby`, follow numbered
 IDs within their own group. References outside the group stay unchanged.
@@ -177,7 +177,9 @@ IDs within their own group. References outside the group stay unchanged.
 Explicit `{n}` patterns are retained through additions and removals, including
 in attributes such as `data-*` and `value`. Without a placeholder, defaults,
 URLs, classes, dates, and unrelated prose stay unchanged. Numbers can span
-multiple digits. Group metadata IDs remain stable even when the displayed
+multiple digits or inline nodes, as can an explicit placeholder. Inline elements
+are preserved; a number spanning nodes is written into its first text node.
+Group metadata IDs remain stable even when the displayed
 ordinal, field IDs, and names change.
 
 This replaces the earlier scan of every attribute and its last digit. If you

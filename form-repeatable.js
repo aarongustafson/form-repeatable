@@ -25,6 +25,37 @@ function numberTemplate(value, number, indexed = false) {
 	return value.slice(0, match.index) + '{n}' + match[2];
 }
 
+function numberedLabelTexts(texts, pattern) {
+	let offset = 0;
+	const ranges = texts.map((node) => {
+		const range = {
+			value: node.data,
+			start: offset,
+			end: offset + node.data.length,
+		};
+		offset = range.end;
+		return range;
+	});
+	const value = texts.map((node) => node.data).join('');
+	const matches = Array.from(value.matchAll(pattern));
+	for (const match of matches.reverse()) {
+		const start = match.index;
+		const end = start + match[0].length;
+		let inserted = false;
+		for (const range of ranges) {
+			if (start >= range.end || end <= range.start) continue;
+			const from = Math.max(start - range.start, 0);
+			const to = Math.min(end - range.start, range.end - range.start);
+			range.value =
+				range.value.slice(0, from) +
+				(inserted ? '' : '{n}') +
+				range.value.slice(to);
+			inserted = true;
+		}
+	}
+	return ranges.map((range) => range.value);
+}
+
 function validateRemoveTemplate(template) {
 	if (!template.includes('{label}'))
 		throw new Error('remove-aria-label must include {label}.');
@@ -597,15 +628,19 @@ export class FormRepeatableElement extends HTMLElement {
 				if (template) this._bindNumber(attr, template, number, mode);
 			}
 			const texts = this._labelTextNodes(node);
-			const lastText = texts.findLast((text) => text.data.trim());
-			for (const text of texts) {
-				const template = text.data.includes('{n}')
-					? text.data
-					: mode !== 'fill' && text === lastText
-						? numberTemplate(text.data, number)
-						: null;
-				if (template) this._bindNumber(text, template, number, mode);
-			}
+			const value = texts.map((text) => text.data).join('');
+			if (
+				!value.includes('{n}') &&
+				(mode === 'fill' || !numberTemplate(value, number))
+			)
+				continue;
+			const templates = numberedLabelTexts(
+				texts,
+				value.includes('{n}') ? /{n}/g : /\d+(?=\s*$)/g,
+			);
+			texts.forEach((text, index) =>
+				this._bindNumber(text, templates[index], number, mode),
+			);
 		}
 	}
 
