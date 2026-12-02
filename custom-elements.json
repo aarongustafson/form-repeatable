@@ -51,7 +51,7 @@
 							"name": "max",
 							"attribute": "max",
 							"type": { "text": "number | null" },
-							"description": "Reflected maximum. Assign null, undefined, or an empty string to remove the attribute and restore null (no limit); the getter remains number or null."
+							"description": "Reflected maximum. Valid integer numbers are serialized as decimal digits, including large values. Assign null, undefined, or an empty string to remove the attribute and restore null (no limit); the getter remains number or null."
 						},
 						{
 							"kind": "method",

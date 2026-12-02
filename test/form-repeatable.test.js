@@ -411,6 +411,21 @@ describe('FormRepeatableElement', () => {
 			expect(element.max).toBe(5);
 		});
 
+		it.each([1e21, 3e21, Number.MAX_VALUE])(
+			'should round-trip a large integer max property: %s',
+			(value) => {
+				const spy = vi
+					.spyOn(console, 'warn')
+					.mockImplementation(() => {});
+				const element = document.createElement('form-repeatable');
+				element.max = value;
+				expect(element.max).toBe(value);
+				expect(element.getAttribute('max')).toMatch(/^\d+$/);
+				expect(spy).not.toHaveBeenCalled();
+				spy.mockRestore();
+			},
+		);
+
 		it.each(['3', '03', '0003'])(
 			'should accept a complete decimal digit string: %j',
 			(value) => {

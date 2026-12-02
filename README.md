@@ -191,6 +191,8 @@ scientific or hexadecimal notation are invalid; invalid limits are ignored with
 a warning. Unlike the earlier `parseInt` behavior, strings such as `"3extra"`
 and `"3.5"` no longer impose a limit of `3`. An absent `max` means no limit.
 Property setters accept positive integers and remove invalid limits.
+The `max` setter writes decimal digits even for large integer numbers, so its
+reflected attribute remains valid.
 
 Limits control adding and removing, not initial content: `min="2"` doesn’t
 create a second initial group, and `max` doesn’t trim authored groups. Supply the

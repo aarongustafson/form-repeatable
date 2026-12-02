@@ -427,7 +427,7 @@ export class FormRepeatableElement extends HTMLElement {
 			this.removeAttribute('max');
 			return;
 		}
-		this.setAttribute('max', String(parsed));
+		this.setAttribute('max', BigInt(parsed).toString());
 	}
 
 	__upgradeProperty(prop) {
