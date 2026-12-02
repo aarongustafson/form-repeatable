@@ -1,5 +1,78 @@
 import { test, expect } from '@playwright/test';
 
+for (const explicit of [true, false]) {
+	test(`${explicit ? 'template' : 'authored'} implicit labels preserve fields, markup, names and native data through addition and removal`, async ({
+		page,
+	}) => {
+		const group = `<fieldset>
+			<legend><em>Entry ${explicit ? '{n}' : '1'}</em></legend>
+			<label><strong>Name ${explicit ? '{n}' : '1'}</strong><input name="entries[]" value="Default"></label>
+			<label>Notes <textarea name="notes[]">Authored notes</textarea></label>
+		</fieldset>`;
+		await page.route('**/test/nested-labels', (route) =>
+			route.fulfill({
+				contentType: 'text/html',
+				body: `<!doctype html><html lang="en"><title>Nested labels</title>
+					<script type="module" src="/define.js"></script>
+					<form><form-repeatable>${explicit ? `<template>${group}</template>` : group}</form-repeatable></form></html>`,
+			}),
+		);
+		await page.goto('/test/nested-labels');
+		const host = page.locator('form-repeatable');
+		await expect(
+			host.getByRole('textbox', { name: 'Name 1', exact: true }),
+		).toBeVisible();
+		const result = await host.evaluate((element) => {
+			const first = element.shadowRoot.querySelector('input');
+			first.value = 'First edit';
+			first.dispatchEvent(new Event('input', { bubbles: true }));
+			const added = element.addGroup();
+			const input = added.element.querySelector('input');
+			const label = input.closest('label');
+			const strong = label.querySelector('strong');
+			const legend = added.element.querySelector('legend em');
+			const defaultValue = input.defaultValue;
+			input.value = 'Second edit';
+			input.dispatchEvent(new Event('input', { bubbles: true }));
+			input.focus();
+			element.removeGroup(1);
+			return {
+				preserved:
+					added.element.querySelector('input') === input &&
+					label.querySelector('strong') === strong &&
+					added.element.querySelector('legend em') === legend,
+				associated:
+					input.labels.length === 1 && input.labels[0] === label,
+				focused: element.shadowRoot.activeElement === input,
+				label: strong.textContent,
+				legend: legend.textContent,
+				defaultValue,
+				notes: added.element.querySelector('textarea').defaultValue,
+				values: new FormData(element.closest('form')).getAll(
+					'entries[]',
+				),
+			};
+		});
+		expect(result).toEqual({
+			preserved: true,
+			associated: true,
+			focused: true,
+			label: 'Name 1',
+			legend: 'Entry 1',
+			defaultValue: 'Default',
+			notes: 'Authored notes',
+			values: ['Second edit'],
+		});
+		await expect(
+			host.getByRole('textbox', { name: 'Name 1', exact: true }),
+		).toHaveValue('Second edit');
+		await page.keyboard.press('Tab');
+		await expect(
+			host.getByRole('textbox', { name: 'Notes', exact: true }),
+		).toBeFocused();
+	});
+}
+
 async function mount(page) {
 	await page.route('**/test/commands', (route) =>
 		route.fulfill({

@@ -17,6 +17,101 @@ function configure(labels) {
 	return script;
 }
 
+it('preserves text in all native labelable controls during automatic numbering', () => {
+	const element = document.createElement('form-repeatable');
+	element.innerHTML = `<div><label>Entry 1<output>Result 7</output><meter>Meter 8</meter><progress>Progress 9</progress><input name="entries[]"></label></div>`;
+	document.body.append(element);
+	const added = element.addGroup();
+	expect(added.element.querySelector('output').textContent).toBe('Result 7');
+	expect(added.element.querySelector('meter').textContent).toBe('Meter 8');
+	expect(added.element.querySelector('progress').textContent).toBe(
+		'Progress 9',
+	);
+	element.removeGroup(1);
+	expect(added.element.querySelector('output').textContent).toBe('Result 7');
+	expect(added.element.querySelector('meter').textContent).toBe('Meter 8');
+	expect(added.element.querySelector('progress').textContent).toBe(
+		'Progress 9',
+	);
+});
+
+it('numbers text once when a label is inside a legend', () => {
+	const element = document.createElement('form-repeatable');
+	element.innerHTML = `<fieldset><legend><label>Option 1 of 3<input name="entries[]"></label></legend></fieldset>`;
+	document.body.append(element);
+	const added = element.addGroup();
+	expect(added.element.querySelector('label').textContent).toBe(
+		'Option 1 of 2',
+	);
+});
+
+it('preserves unrelated inline-node digits and each placeholder’s markup', () => {
+	const element = document.createElement('form-repeatable');
+	element.innerHTML = `<div><label>Version 4 / Entry <strong>1</strong><input name="entries[]"></label></div>`;
+	document.body.append(element);
+	const added = element.addGroup();
+	const strong = added.element.querySelector('strong');
+	expect(added.element.querySelector('label').textContent).toBe(
+		'Version 4 / Entry 2',
+	);
+	element.removeGroup(1);
+	expect(added.element.querySelector('label').textContent).toBe(
+		'Version 4 / Entry 1',
+	);
+	expect(added.element.querySelector('strong')).toBe(strong);
+	const explicit = document.createElement('form-repeatable');
+	explicit.innerHTML =
+		'<template><div><label>Entry <strong>{n}</strong> / <em>{n}</em><input name="entries[]"></label></div></template>';
+	document.body.append(explicit);
+	const group = explicit.addGroup();
+	expect(group.element.querySelector('strong').textContent).toBe('2');
+	expect(group.element.querySelector('em').textContent).toBe('2');
+});
+
+it.each(['{n}', ''])(
+	'preserves inline markup and nested fields when filling template label text %j',
+	(number) => {
+		const element = document.createElement('form-repeatable');
+		element.innerHTML = `<template><fieldset>
+			<legend><em>Entry ${number}</em></legend>
+			<label><span>Field ${number}</span><input name="entries[]" value="Default"></label>
+			<label>Notes ${number}<textarea name="notes[]">Authored notes</textarea></label>
+			<label>Choice ${number}<select name="choices[]"><option>Choice 9</option></select></label>
+		</fieldset></template>`;
+		document.body.append(element);
+		const group = element.shadowRoot.querySelector('[part="group"]');
+		expect(group.querySelector('legend em').textContent).toBe(
+			`Entry ${number ? '1' : ''}`,
+		);
+		expect(group.querySelector('label span').textContent).toBe(
+			`Field ${number ? '1' : ''}`,
+		);
+		expect(group.querySelector('input').value).toBe('Default');
+		expect(group.querySelector('textarea').value).toBe('Authored notes');
+		expect(group.querySelector('option').textContent).toBe('Choice 9');
+		expect(element.addGroup().element.querySelector('input').value).toBe(
+			'Default',
+		);
+	},
+);
+
+it('preserves descendants and edits when cloning and renumbering authored implicit labels', () => {
+	const element = document.createElement('form-repeatable');
+	element.innerHTML = `<div><label><strong>Entry 1</strong><input name="entries[]" value="Default"></label></div>`;
+	document.body.append(element);
+	const added = element.addGroup();
+	const input = added.element.querySelector('input');
+	expect(input).not.toBeNull();
+	input.value = 'Edited';
+	const strong = added.element.querySelector('strong');
+	expect(strong.textContent).toBe('Entry 2');
+	expect(element.removeGroup(1)).toBe(true);
+	expect(added.element.querySelector('input')).toBe(input);
+	expect(added.element.querySelector('strong')).toBe(strong);
+	expect(strong.textContent).toBe('Entry 1');
+	expect(input.value).toBe('Edited');
+});
+
 it('shares per-document defaults with reflected instance overrides and literal string values', () => {
 	configure({ 'add-label': 'Ajouter {n}', 'remove-label': 'Retirer' });
 	const first = mount();

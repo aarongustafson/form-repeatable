@@ -152,6 +152,9 @@ The component uses the template’s first element as the new group and replaces
 `{n}` in attributes and label/legend text with the group number. It creates one
 group when there are no authored initial groups. You can combine an explicit
 template with initial groups to give new groups different defaults.
+Numbering updates label and legend text nodes without replacing nested controls
+or inline markup. Text inside controls, such as textarea defaults and select
+options, is left alone.
 
 An explicit template is inert without JavaScript. Supply authored initial
 groups instead when the page needs usable fields before enhancement or after a

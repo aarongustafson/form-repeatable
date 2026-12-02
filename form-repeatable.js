@@ -480,13 +480,7 @@ export class FormRepeatableElement extends HTMLElement {
 		}
 
 		// Process text content in specific elements
-		if (element.tagName === 'LABEL' || element.tagName === 'LEGEND') {
-			const match = element.textContent.match(this._countRegex);
-			if (match) {
-				const [, prefix, number, suffix] = match;
-				element.textContent = `${prefix}{n}${suffix}`;
-			}
-		}
+		this._replaceLabelText(element, this._countRegex, '$1{n}$3');
 
 		// Recurse through children
 		for (const child of element.children) {
@@ -566,13 +560,97 @@ export class FormRepeatableElement extends HTMLElement {
 		}
 
 		// Process text content
-		if (element.tagName === 'LABEL' || element.tagName === 'LEGEND') {
-			element.textContent = element.textContent.replace(/{n}/g, number);
-		}
+		this._replaceLabelText(element, /{n}/g, String(number));
 
 		// Recurse through children
 		for (const child of element.children) {
 			this._fillTemplate(child, number);
+		}
+	}
+
+	_labelTextNodes(element) {
+		if (element.tagName !== 'LABEL' && element.tagName !== 'LEGEND')
+			return [];
+		const walker = this.ownerDocument.createTreeWalker(
+			element,
+			NodeFilter.SHOW_TEXT,
+			{
+				acceptNode: (node) =>
+					node.parentElement.closest('label, legend') !== element ||
+					node.parentElement.closest(
+						'input, select, textarea, button, output, meter, progress, script, style, template',
+					)
+						? NodeFilter.FILTER_REJECT
+						: NodeFilter.FILTER_ACCEPT,
+			},
+		);
+		const texts = [];
+		let text;
+		while ((text = walker.nextNode())) texts.push(text);
+		return texts;
+	}
+
+	_replaceLabelText(element, pattern, replacement) {
+		const texts = this._labelTextNodes(element);
+		const ranges = [];
+		let offset = 0;
+		for (const node of texts) {
+			ranges.push({
+				node,
+				start: offset,
+				end: offset + node.data.length,
+			});
+			offset += node.data.length;
+		}
+		const changes = [];
+		texts
+			.map((node) => node.data)
+			.join('')
+			.replace(pattern, (...args) => {
+				const original = args[0];
+				const value = original.replace(pattern, replacement);
+				let prefix = 0;
+				while (
+					prefix < original.length &&
+					original[prefix] === value[prefix]
+				)
+					prefix += 1;
+				let suffix = 0;
+				while (
+					suffix < original.length - prefix &&
+					suffix < value.length - prefix &&
+					original.at(-suffix - 1) === value.at(-suffix - 1)
+				)
+					suffix += 1;
+				if (original !== value) {
+					changes.push({
+						start: args.at(-2) + prefix,
+						end: args.at(-2) + original.length - suffix,
+						value: value.slice(prefix, value.length - suffix),
+					});
+				}
+				return value;
+			});
+		for (const change of changes.reverse()) {
+			let inserted = false;
+			for (const range of ranges) {
+				if (
+					change.start === change.end
+						? change.start > range.end || change.end < range.start
+						: change.start >= range.end || change.end <= range.start
+				)
+					continue;
+				const start = Math.max(change.start - range.start, 0);
+				const end = Math.min(
+					change.end - range.start,
+					range.end - range.start,
+				);
+				range.node.data =
+					range.node.data.slice(0, start) +
+					(inserted ? '' : change.value) +
+					range.node.data.slice(end);
+				inserted = true;
+			}
 		}
 	}
 
@@ -627,13 +705,11 @@ export class FormRepeatableElement extends HTMLElement {
 		}
 
 		// Update text content
-		if (element.tagName === 'LABEL' || element.tagName === 'LEGEND') {
-			const match = element.textContent.match(this._countRegex);
-			if (match) {
-				const [, prefix, oldNumber, suffix] = match;
-				element.textContent = `${prefix}${number}${suffix}`;
-			}
-		}
+		this._replaceLabelText(
+			element,
+			this._countRegex,
+			(_, prefix, oldNumber, suffix) => `${prefix}${number}${suffix}`,
+		);
 
 		// Recurse through children
 		for (const child of element.children) {
