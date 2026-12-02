@@ -622,6 +622,60 @@ test('narrow custom groups give fields usable width and place Remove below them'
 	}
 });
 
+test('an early stylesheet failure is reported after a delayed CDN import without enhancing the fallback fields', async ({
+	page,
+}) => {
+	const errors = [];
+	page.on('pageerror', (error) => errors.push(error.message));
+	let releaseImport;
+	const importReady = new Promise((resolve) => {
+		releaseImport = resolve;
+	});
+	let stylesheetFailed;
+	const failureReady = new Promise((resolve) => {
+		stylesheetFailed = resolve;
+	});
+	await page.route('https://esm.sh/**', async (route) => {
+		await importReady;
+		await route.fulfill({ contentType: 'text/javascript', body: source });
+	});
+	await page.route('**/demo/demo-shell.css', (route) => route.abort());
+	await page.exposeFunction('stylesheetFailed', stylesheetFailed);
+	await page.addInitScript(() => {
+		document.addEventListener(
+			'error',
+			(event) => {
+				if (event.target instanceof HTMLLinkElement) {
+					window.stylesheetFailed();
+				}
+			},
+			true,
+		);
+	});
+	const navigation = page.goto('/demo/esm.html');
+	await failureReady;
+	releaseImport();
+	await navigation;
+	await expect
+		.poll(() => errors)
+		.toContain(
+			'Demo stylesheet could not load: http://127.0.0.1:4179/demo/demo-shell.css',
+		);
+	await expect(page.locator('#email-1')).toBeVisible();
+	await page.locator('#email-1').fill('fallback@example.com');
+	await expect(page.locator('#email-1')).toHaveValue('fallback@example.com');
+	expect(
+		await page.evaluate(
+			() => customElements.get('form-repeatable') === undefined,
+		),
+	).toBe(true);
+	expect(
+		await page
+			.locator('form-repeatable')
+			.evaluate((element) => element.shadowRoot === null),
+	).toBe(true);
+});
+
 test('email groups reflow within a narrow live panel on a wide viewport', async ({
 	page,
 }) => {
@@ -631,21 +685,56 @@ test('email groups reflow within a narrow live panel on a wide viewport', async 
 	await host
 		.getByRole('button', { name: 'Add Another', exact: true })
 		.click();
-	await host.getByRole('textbox').evaluateAll((fields) => {
-		for (const field of fields) field.setAttribute('size', '40');
-	});
-	const panel = await page.locator('.demo').boundingBox();
-	for (const group of await host.locator('[part="group"]').all()) {
-		const field = await group.getByRole('textbox').boundingBox();
-		const remove = await group.getByRole('button').boundingBox();
-		expect(field.width).toBeGreaterThanOrEqual(120);
-		expect(field.x + field.width).toBeLessThanOrEqual(
-			panel.x + panel.width,
-		);
-		expect(remove.y).toBeGreaterThanOrEqual(field.y + field.height);
-		expect(remove.x + remove.width).toBeLessThanOrEqual(
-			panel.x + panel.width,
-		);
+	for (const size of ['40', '80']) {
+		await host.getByRole('textbox').evaluateAll((fields, size) => {
+			for (const field of fields) field.setAttribute('size', size);
+		}, size);
+		await expect
+			.poll(
+				() =>
+					host.evaluate((element) => {
+						const panel = element
+							.closest('.demo')
+							.getBoundingClientRect();
+						return Array.from(
+							element.shadowRoot.querySelectorAll(
+								'[part="group"]',
+							),
+							(group) => {
+								const field = group
+									.querySelector('input')
+									.getBoundingClientRect();
+								const remove = group
+									.querySelector('button')
+									.getBoundingClientRect();
+								return {
+									usableWidth: field.width >= 120,
+									fieldWithinPanel:
+										field.right <= panel.right,
+									removeBelowField:
+										remove.top >= field.bottom,
+									removeWithinPanel:
+										remove.right <= panel.right,
+								};
+							},
+						);
+					}),
+				{ message: `Both email groups reflow at size=${size}` },
+			)
+			.toEqual([
+				{
+					usableWidth: true,
+					fieldWithinPanel: true,
+					removeBelowField: true,
+					removeWithinPanel: true,
+				},
+				{
+					usableWidth: true,
+					fieldWithinPanel: true,
+					removeBelowField: true,
+					removeWithinPanel: true,
+				},
+			]);
 	}
 });
 

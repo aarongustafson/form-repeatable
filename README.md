@@ -185,10 +185,14 @@ group without a usable template.
 | `max`               | `number` | `null`              | Maximum number of groups (optional, must be > min). Add button is hidden when at maximum.                                                                                      |
 
 `min` must be a positive integer; invalid values fall back to `1` with a warning.
-Author `max` as an integer greater than `min`; invalid limits are ignored with
-a warning. The attribute parser uses `parseInt`, so some malformed `max` strings
-are truncated rather than rejected. Property setters accept positive integers
-and remove invalid limits.
+Author `max` using decimal digits only, with a value greater than `min`.
+Leading zeros are allowed. Empty values, signs, whitespace, fractions, and
+scientific or hexadecimal notation are invalid; invalid limits are ignored with
+a warning. Unlike the earlier `parseInt` behavior, strings such as `"3extra"`
+and `"3.5"` no longer impose a limit of `3`. An absent `max` means no limit.
+Property setters accept positive integers and remove invalid limits.
+The `max` setter writes decimal digits even for large integer numbers, so its
+reflected attribute remains valid.
 
 Limits control adding and removing, not initial content: `min="2"` doesn’t
 create a second initial group, and `max` doesn’t trim authored groups. Supply the
@@ -520,11 +524,17 @@ automatic forced-color adjustment enabled.
 
 You can override the grid layout using `::part(groups)` as shown above.
 
-The demos stack fields and Remove controls below 600px so text fields retain
-usable width. This is authored demo CSS, not a change to the component’s grid:
+The demos stack fields and Remove controls when the live panel is below 600px
+so text fields retain usable width. The content column can shrink below a
+field’s intrinsic width, including fields with a large `size` attribute.
+This is authored demo CSS, not a change to the component’s grid:
 
 ```css
-@media (max-width: 600px) {
+.demo {
+  container-type: inline-size;
+}
+
+@container (max-width: 600px) {
   form-repeatable::part(groups) {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -533,6 +543,10 @@ usable width. This is authored demo CSS, not a change to the component’s grid:
     grid-column: 1 / -1;
     grid-template-columns: minmax(0, 1fr);
     row-gap: 0.5rem;
+  }
+
+  form-repeatable::part(content) {
+    min-inline-size: 0;
   }
 
   form-repeatable::part(button) {
@@ -552,6 +566,10 @@ The component uses Shadow DOM with adopted stylesheets. You can style it using:
 3. **Host element** - style the component container itself
 
 The stylesheet snapshot is cached when the first instance is constructed.
+The class-only CDN demo waits for its authored stylesheets before registration
+so that snapshot includes the field styles. A stylesheet failure is reported
+and leaves the authored fields unenhanced, even if it happens before the CDN
+import finishes.
 Inaccessible cross-origin sheets are skipped with a debug message. Later page
 stylesheet changes are not automatically copied into existing instances.
 `FormRepeatableElement.resetGlobalStyles()` clears the snapshot for future

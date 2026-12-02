@@ -51,7 +51,7 @@
 							"name": "max",
 							"attribute": "max",
 							"type": { "text": "number | null" },
-							"description": "Reflected maximum. Assign null, undefined, or an empty string to remove the attribute and restore null (no limit); the getter remains number or null."
+							"description": "Reflected maximum. Valid integer numbers are serialized as decimal digits, including large values. Assign null, undefined, or an empty string to remove the attribute and restore null (no limit); the getter remains number or null."
 						},
 						{
 							"kind": "method",
@@ -154,7 +154,7 @@
 							"name": "max",
 							"type": { "text": "number | null" },
 							"default": "null",
-							"description": "Optional parsed integer limit greater than min. Add is hidden at that limit; unparseable or too-small limits warn and are ignored."
+							"description": "Optional decimal-digit integer limit greater than min; leading zeros are allowed. Add is hidden at that limit. Empty, non-digit, non-finite, or too-small limits warn and are ignored; an absent attribute means no limit."
 						}
 					],
 					"cssParts": [

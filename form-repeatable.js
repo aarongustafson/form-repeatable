@@ -389,11 +389,12 @@ export class FormRepeatableElement extends HTMLElement {
 	}
 
 	get max() {
-		const value = parseInt(this.getAttribute('max'), 10);
-		if (this.hasAttribute('max')) {
-			if (isNaN(value) || !Number.isInteger(value)) {
+		const attr = this.getAttribute('max');
+		const value = Number(attr);
+		if (attr !== null) {
+			if (!attr || /\D/.test(attr) || !Number.isInteger(value)) {
 				console.warn(
-					`form-repeatable: Invalid max value "${this.getAttribute('max')}". Ignoring max limit.`,
+					`form-repeatable: Invalid max value "${attr}". Ignoring max limit.`,
 				);
 				return null;
 			}
@@ -404,7 +405,7 @@ export class FormRepeatableElement extends HTMLElement {
 				return null;
 			}
 		}
-		return this.hasAttribute('max') ? value : null;
+		return attr !== null ? value : null;
 	}
 	set max(value) {
 		if (value === null || value === undefined || value === '') {
@@ -426,7 +427,7 @@ export class FormRepeatableElement extends HTMLElement {
 			this.removeAttribute('max');
 			return;
 		}
-		this.setAttribute('max', String(parsed));
+		this.setAttribute('max', BigInt(parsed).toString());
 	}
 
 	__upgradeProperty(prop) {

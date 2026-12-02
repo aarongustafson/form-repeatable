@@ -16,6 +16,77 @@ async function mount(page) {
 	await expect(page.locator('form-repeatable button.add')).toBeVisible();
 }
 
+test('raw max updates use complete decimal limits without changing existing fields or form data', async ({
+	page,
+}) => {
+	await mount(page);
+	const result = await page.evaluate(() => {
+		const host = document.querySelector('form-repeatable');
+		const root = host.shadowRoot;
+		const input = root.querySelector('input');
+		input.value = 'Edited';
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+		input.focus();
+		host.setAttribute('max', '3extra');
+		host.addGroup();
+		const partialIgnored =
+			root.querySelector('button.add') !== null &&
+			host.addGroup() !== null &&
+			host.groupCount === 4;
+		host.setAttribute('max', '004');
+		const decimalEnforced =
+			root.querySelector('button.add') === null &&
+			host.addGroup() === null;
+		host.setAttribute('max', '3.5');
+		const fractionIgnored =
+			root.querySelector('button.add') !== null &&
+			host.addGroup() !== null &&
+			host.groupCount === 5;
+		host.min = 5;
+		host.setAttribute('max', '005');
+		const equalMinIgnored =
+			host.addGroup() !== null && host.groupCount === 6;
+		host.min = 1;
+		host.setAttribute('max', '006');
+		const updatedMinEnforced =
+			root.querySelector('button.add') === null &&
+			host.addGroup() === null;
+		host.removeAttribute('max');
+		const absentUnlimited =
+			host.addGroup() !== null && host.groupCount === 7;
+		return {
+			partialIgnored,
+			decimalEnforced,
+			fractionIgnored,
+			equalMinIgnored,
+			updatedMinEnforced,
+			absentUnlimited,
+			preserved:
+				root.querySelector('input') === input &&
+				root.activeElement === input,
+			values: new FormData(host.closest('form')).getAll('entries[]'),
+		};
+	});
+	expect(result).toEqual({
+		partialIgnored: true,
+		decimalEnforced: true,
+		fractionIgnored: true,
+		equalMinIgnored: true,
+		updatedMinEnforced: true,
+		absentUnlimited: true,
+		preserved: true,
+		values: [
+			'Edited',
+			'Second',
+			'First',
+			'First',
+			'First',
+			'First',
+			'First',
+		],
+	});
+});
+
 test('commands preserve input focus and data and recover focus after removing the focused group', async ({
 	page,
 }) => {
