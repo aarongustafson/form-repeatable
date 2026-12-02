@@ -1,6 +1,133 @@
 import { test, expect } from '@playwright/test';
 
 for (const explicit of [true, false]) {
+	test(`${explicit ? 'explicit' : 'inferred'} full group numbers preserve identifiers, native references and unrelated defaults past ten groups`, async ({
+		page,
+	}) => {
+		const group = (number) => `<div class="layout-2026" data-url="/v2/2026">
+			<label for="entry-${number}"><strong>Entry ${number}</strong></label>
+			<input id="entry-${number}" name="entries[${number}]" value="555-0100"
+				aria-describedby="hint-${number} external-9">
+			<p id="hint-${number}">Guidance for 2026</p>
+		</div>`;
+		await page.route('**/test/numbering', (route) =>
+			route.fulfill({
+				contentType: 'text/html',
+				body: `<!doctype html><html lang="en"><title>Group numbers</title>
+					<script type="module" src="/define.js"></script>
+					<p id="external-9">Shared guidance</p>
+					<form><form-repeatable>${
+						explicit
+							? `<template>${group('{n}')}</template>`
+							: Array.from({ length: 12 }, (_, index) =>
+									group(index + 1),
+								).join('')
+					}</form-repeatable></form></html>`,
+			}),
+		);
+		await page.goto('/test/numbering');
+		const host = page.locator('form-repeatable');
+		await expect(
+			host.getByRole('button', { name: 'Add Another', exact: true }),
+		).toBeVisible();
+		const result = await host.evaluate((element) => {
+			while (element.groupCount < 12) element.addGroup();
+			const groups = Array.from(
+				element.shadowRoot.querySelectorAll('[part="group"]'),
+			);
+			const last = groups.at(-1).querySelector('.content > div');
+			const input = last.querySelector('input');
+			const label = input.labels[0];
+			const strong = label.querySelector('strong');
+			const snapshot = [];
+			element.addEventListener('form-repeatable:removed', (event) => {
+				snapshot.push({
+					id: event.detail.group.id,
+					index: event.detail.group.index,
+					count: event.detail.groupCount,
+				});
+			});
+			input.value = 'Edited 2026';
+			input.dispatchEvent(new Event('input', { bubbles: true }));
+			input.focus();
+			element.removeGroup(2);
+			element.removeGroup(10);
+			const preserved =
+				last.querySelector('input') === input &&
+				input.labels[0] === label &&
+				label.querySelector('strong') === strong &&
+				element.shadowRoot.activeElement === input;
+			const lastBeforeAdd = {
+				id: Number(last.closest('[part="group"]').dataset.groupId),
+				field: input.id,
+				name: input.name,
+			};
+			const added = element.addGroup();
+			const fields = Array.from(
+				element.shadowRoot.querySelectorAll('input'),
+			);
+			return {
+				preserved,
+				lastBeforeAdd,
+				snapshot,
+				added: { id: added.id, index: added.index },
+				ids: fields.map((field) => field.id),
+				names: fields.map((field) => field.name),
+				labelsMatch: fields.every(
+					(field) =>
+						field.labels.length === 1 &&
+						field.labels[0].htmlFor === field.id,
+				),
+				referencesMatch: fields.every(
+					(field, index) =>
+						field.getAttribute('aria-describedby') ===
+							`hint-${index + 1} external-9` &&
+						field.closest('.content').querySelector('p').id ===
+							`hint-${index + 1}`,
+				),
+				unchanged: fields.every(
+					(field) =>
+						field.defaultValue === '555-0100' &&
+						field
+							.closest('.layout-2026')
+							.getAttribute('data-url') === '/v2/2026' &&
+						field.closest('.content').querySelector('p')
+							.textContent === 'Guidance for 2026',
+				),
+				values: Array.from(
+					new FormData(element.closest('form')).entries(),
+				),
+			};
+		});
+		const names = Array.from(
+			{ length: 11 },
+			(_, index) => `entries[${index + 1}]`,
+		);
+		expect(result).toEqual({
+			preserved: true,
+			lastBeforeAdd: { id: 12, field: 'entry-10', name: 'entries[10]' },
+			snapshot: [
+				{ id: 2, index: 1, count: 11 },
+				{ id: 10, index: 8, count: 10 },
+			],
+			added: { id: 13, index: 10 },
+			ids: Array.from({ length: 11 }, (_, index) => `entry-${index + 1}`),
+			names,
+			labelsMatch: true,
+			referencesMatch: true,
+			unchanged: true,
+			values: names.map((name, index) => [
+				name,
+				index === 9 ? 'Edited 2026' : '555-0100',
+			]),
+		});
+		await expect(
+			host.getByRole('textbox', { name: 'Entry 10', exact: true }),
+		).toHaveValue('Edited 2026');
+	});
+}
+
+for (const explicit of [true, false]) {
 	test(`${explicit ? 'template' : 'authored'} implicit labels preserve fields, markup, names and native data through addition and removal`, async ({
 		page,
 	}) => {
