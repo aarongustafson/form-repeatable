@@ -596,11 +596,7 @@ export class FormRepeatableElement extends HTMLElement {
 				}
 				if (template) this._bindNumber(attr, template, number, mode);
 			}
-			const texts = [];
-			this._replaceLabelText(node, (text, textNode) => {
-				texts.push(textNode);
-				return text;
-			});
+			const texts = this._labelTextNodes(node);
 			const lastText = texts.findLast((text) => text.data.trim());
 			for (const text of texts) {
 				const template = text.data.includes('{n}')
@@ -636,25 +632,26 @@ export class FormRepeatableElement extends HTMLElement {
 		this._bindNumber(node, binding.template, number, 'fill');
 	}
 
-	_replaceLabelText(element, replace) {
-		if (element.tagName !== 'LABEL' && element.tagName !== 'LEGEND') return;
+	_labelTextNodes(element) {
+		if (element.tagName !== 'LABEL' && element.tagName !== 'LEGEND')
+			return [];
 		const walker = this.ownerDocument.createTreeWalker(
 			element,
 			NodeFilter.SHOW_TEXT,
 			{
 				acceptNode: (node) =>
+					node.parentElement.closest('label, legend') !== element ||
 					node.parentElement.closest(
-						'input, select, textarea, button, script, style, template',
+						'input, select, textarea, button, output, meter, progress, script, style, template',
 					)
 						? NodeFilter.FILTER_REJECT
 						: NodeFilter.FILTER_ACCEPT,
 			},
 		);
+		const texts = [];
 		let text;
-		while ((text = walker.nextNode())) {
-			const value = replace(text.data, text);
-			if (value !== text.data) text.data = value;
-		}
+		while ((text = walker.nextNode())) texts.push(text);
+		return texts;
 	}
 
 	// Remove a group
@@ -701,10 +698,9 @@ export class FormRepeatableElement extends HTMLElement {
 		for (const attr of element.attributes) {
 			this._updateNumber(attr, number);
 		}
-		this._replaceLabelText(element, (text, node) => {
+		for (const node of this._labelTextNodes(element)) {
 			this._updateNumber(node, number);
-			return node.data;
-		});
+		}
 		for (const child of element.children) {
 			this._updateGroupNumber(child, number);
 		}

@@ -17,6 +17,57 @@ function configure(labels) {
 	return script;
 }
 
+it('preserves text in all native labelable controls during automatic numbering', () => {
+	const element = document.createElement('form-repeatable');
+	element.innerHTML = `<div><label>Entry 1<output>Result 7</output><meter>Meter 8</meter><progress>Progress 9</progress><input name="entries[]"></label></div>`;
+	document.body.append(element);
+	const added = element.addGroup();
+	expect(added.element.querySelector('output').textContent).toBe('Result 7');
+	expect(added.element.querySelector('meter').textContent).toBe('Meter 8');
+	expect(added.element.querySelector('progress').textContent).toBe(
+		'Progress 9',
+	);
+	element.removeGroup(1);
+	expect(added.element.querySelector('output').textContent).toBe('Result 7');
+	expect(added.element.querySelector('meter').textContent).toBe('Meter 8');
+	expect(added.element.querySelector('progress').textContent).toBe(
+		'Progress 9',
+	);
+});
+
+it('preserves non-ordinal text when a label is inside a legend', () => {
+	const element = document.createElement('form-repeatable');
+	element.innerHTML = `<fieldset><legend><label>Option 1 of 3<input name="entries[]"></label></legend></fieldset>`;
+	document.body.append(element);
+	const added = element.addGroup();
+	expect(added.element.querySelector('label').textContent).toBe(
+		'Option 1 of 3',
+	);
+});
+
+it('preserves unrelated inline-node digits and each placeholder’s markup', () => {
+	const element = document.createElement('form-repeatable');
+	element.innerHTML = `<div><label>Version 4 / Entry <strong>1</strong><input name="entries[]"></label></div>`;
+	document.body.append(element);
+	const added = element.addGroup();
+	const strong = added.element.querySelector('strong');
+	expect(added.element.querySelector('label').textContent).toBe(
+		'Version 4 / Entry 2',
+	);
+	element.removeGroup(1);
+	expect(added.element.querySelector('label').textContent).toBe(
+		'Version 4 / Entry 1',
+	);
+	expect(added.element.querySelector('strong')).toBe(strong);
+	const explicit = document.createElement('form-repeatable');
+	explicit.innerHTML =
+		'<template><div><label>Entry <strong>{n}</strong> / <em>{n}</em><input name="entries[]"></label></div></template>';
+	document.body.append(explicit);
+	const group = explicit.addGroup();
+	expect(group.element.querySelector('strong').textContent).toBe('2');
+	expect(group.element.querySelector('em').textContent).toBe('2');
+});
+
 it.each(['{n}', ''])(
 	'preserves inline markup and nested fields when filling template label text %j',
 	(number) => {
