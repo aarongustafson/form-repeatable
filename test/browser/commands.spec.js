@@ -187,6 +187,40 @@ for (const explicit of [true, false]) {
 		await expect(
 			host.getByRole('textbox', { name: 'Entry 10', exact: true }),
 		).toHaveValue('Edited 2026');
+		const authored = await host.evaluate((element) => {
+			const groups =
+				element.shadowRoot.querySelectorAll('[part="group"]');
+			const field = groups[groups.length - 1].querySelector('input');
+			const label = field.labels[0];
+			const owner = label.querySelector('em').textContent.trim()
+				? label.querySelector('em')
+				: label.querySelector('strong');
+			const text = owner.firstChild;
+			field.getAttributeNode('name').value = 'authored[2026]';
+			text.data = 'Authored 2026';
+			const authoredLabel = label.textContent;
+			field.value = 'Retained edit 2026';
+			field.dispatchEvent(new Event('input', { bubbles: true }));
+			element.removeGroup(1);
+			return {
+				id: field.id,
+				name: field.name,
+				labelStable: field.labels[0].textContent === authoredLabel,
+				text: text.data,
+				sameText: label.contains(owner) && owner.firstChild === text,
+				value: new FormData(element.closest('form')).get(
+					'authored[2026]',
+				),
+			};
+		});
+		expect(authored).toEqual({
+			id: 'entry-10',
+			name: 'authored[2026]',
+			labelStable: true,
+			text: 'Authored 2026',
+			sameText: true,
+			value: 'Retained edit 2026',
+		});
 	});
 }
 

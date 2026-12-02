@@ -211,18 +211,25 @@ describe('FormRepeatableElement', () => {
 
 		it('infers only trailing initial ordinals and leaves later authored changes alone', () => {
 			const element = document.createElement('form-repeatable');
-			element.innerHTML = `<div><label for="entry-1">Standard 2026</label><input id="entry-1" name="entries[]" value="2026"></div>
-				<div><label for="entry-2">Standard 2026</label><input id="entry-2" name="entries[]" value="2026"></div>`;
+			element.innerHTML = `<div><label for="entry-1">Standard 2026</label><input id="entry-1" name="entries[1]" value="2026"></div>
+				<div><label for="entry-2">Standard 2026 / Entry <strong>2</strong></label><input id="entry-2" name="entries[2]" value="2026"></div>`;
 			document.body.append(element);
 			const second = element._groups[1].element;
-			second.querySelector('input').name = 'authored[2026]';
+			second.querySelector('input').getAttributeNode('name').value =
+				'authored[2026]';
+			const labelNumber = second.querySelector('strong').firstChild;
+			labelNumber.data = 'Custom 2026';
+			element.addGroup();
 			element.removeGroup(1);
 			expect(second.querySelector('label').textContent).toBe(
-				'Standard 2026',
+				'Standard 2026 / Entry Custom 2026',
 			);
 			expect(second.querySelector('input').id).toBe('entry-1');
 			expect(second.querySelector('input').name).toBe('authored[2026]');
 			expect(second.querySelector('input').value).toBe('2026');
+			element.removeGroup(3);
+			expect(labelNumber.data).toBe('Custom 2026');
+			expect(second.querySelector('input').name).toBe('authored[2026]');
 			element.remove();
 		});
 
