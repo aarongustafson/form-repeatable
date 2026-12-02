@@ -17,6 +17,50 @@ function configure(labels) {
 	return script;
 }
 
+it.each(['{n}', ''])(
+	'preserves inline markup and nested fields when filling template label text %j',
+	(number) => {
+		const element = document.createElement('form-repeatable');
+		element.innerHTML = `<template><fieldset>
+			<legend><em>Entry ${number}</em></legend>
+			<label><span>Field ${number}</span><input name="entries[]" value="Default"></label>
+			<label>Notes ${number}<textarea name="notes[]">Authored notes</textarea></label>
+			<label>Choice ${number}<select name="choices[]"><option>Choice 9</option></select></label>
+		</fieldset></template>`;
+		document.body.append(element);
+		const group = element.shadowRoot.querySelector('[part="group"]');
+		expect(group.querySelector('legend em').textContent).toBe(
+			`Entry ${number ? '1' : ''}`,
+		);
+		expect(group.querySelector('label span').textContent).toBe(
+			`Field ${number ? '1' : ''}`,
+		);
+		expect(group.querySelector('input').value).toBe('Default');
+		expect(group.querySelector('textarea').value).toBe('Authored notes');
+		expect(group.querySelector('option').textContent).toBe('Choice 9');
+		expect(element.addGroup().element.querySelector('input').value).toBe(
+			'Default',
+		);
+	},
+);
+
+it('preserves descendants and edits when cloning and renumbering authored implicit labels', () => {
+	const element = document.createElement('form-repeatable');
+	element.innerHTML = `<div><label><strong>Entry 1</strong><input name="entries[]" value="Default"></label></div>`;
+	document.body.append(element);
+	const added = element.addGroup();
+	const input = added.element.querySelector('input');
+	expect(input).not.toBeNull();
+	input.value = 'Edited';
+	const strong = added.element.querySelector('strong');
+	expect(strong.textContent).toBe('Entry 2');
+	expect(element.removeGroup(1)).toBe(true);
+	expect(added.element.querySelector('input')).toBe(input);
+	expect(added.element.querySelector('strong')).toBe(strong);
+	expect(strong.textContent).toBe('Entry 1');
+	expect(input.value).toBe('Edited');
+});
+
 it('shares per-document defaults with reflected instance overrides and literal string values', () => {
 	configure({ 'add-label': 'Ajouter {n}', 'remove-label': 'Retirer' });
 	const first = mount();

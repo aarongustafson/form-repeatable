@@ -480,13 +480,9 @@ export class FormRepeatableElement extends HTMLElement {
 		}
 
 		// Process text content in specific elements
-		if (element.tagName === 'LABEL' || element.tagName === 'LEGEND') {
-			const match = element.textContent.match(this._countRegex);
-			if (match) {
-				const [, prefix, number, suffix] = match;
-				element.textContent = `${prefix}{n}${suffix}`;
-			}
-		}
+		this._replaceLabelText(element, (text) =>
+			text.replace(this._countRegex, '$1{n}$3'),
+		);
 
 		// Recurse through children
 		for (const child of element.children) {
@@ -566,13 +562,31 @@ export class FormRepeatableElement extends HTMLElement {
 		}
 
 		// Process text content
-		if (element.tagName === 'LABEL' || element.tagName === 'LEGEND') {
-			element.textContent = element.textContent.replace(/{n}/g, number);
-		}
+		this._replaceLabelText(element, (text) => text.replace(/{n}/g, number));
 
 		// Recurse through children
 		for (const child of element.children) {
 			this._fillTemplate(child, number);
+		}
+	}
+
+	_replaceLabelText(element, replace) {
+		if (element.tagName !== 'LABEL' && element.tagName !== 'LEGEND') return;
+		const walker = this.ownerDocument.createTreeWalker(
+			element,
+			NodeFilter.SHOW_TEXT,
+			{
+				acceptNode: (node) =>
+					node.parentElement.closest(
+						'input, select, textarea, button, script, style, template',
+					)
+						? NodeFilter.FILTER_REJECT
+						: NodeFilter.FILTER_ACCEPT,
+			},
+		);
+		let text;
+		while ((text = walker.nextNode())) {
+			text.data = replace(text.data);
 		}
 	}
 
@@ -627,13 +641,12 @@ export class FormRepeatableElement extends HTMLElement {
 		}
 
 		// Update text content
-		if (element.tagName === 'LABEL' || element.tagName === 'LEGEND') {
-			const match = element.textContent.match(this._countRegex);
-			if (match) {
-				const [, prefix, oldNumber, suffix] = match;
-				element.textContent = `${prefix}${number}${suffix}`;
-			}
-		}
+		this._replaceLabelText(element, (text) =>
+			text.replace(
+				this._countRegex,
+				(_, prefix, oldNumber, suffix) => `${prefix}${number}${suffix}`,
+			),
+		);
 
 		// Recurse through children
 		for (const child of element.children) {
