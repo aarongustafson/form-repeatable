@@ -665,8 +665,15 @@ test('an early stylesheet failure is reported after a delayed CDN import without
 	await page.locator('#email-1').fill('fallback@example.com');
 	await expect(page.locator('#email-1')).toHaveValue('fallback@example.com');
 	expect(
-		await page.evaluate(() => customElements.get('form-repeatable')),
-	).toBeUndefined();
+		await page.evaluate(
+			() => customElements.get('form-repeatable') === undefined,
+		),
+	).toBe(true);
+	expect(
+		await page
+			.locator('form-repeatable')
+			.evaluate((element) => element.shadowRoot === null),
+	).toBe(true);
 });
 
 test('email groups reflow within a narrow live panel on a wide viewport', async ({
