@@ -95,6 +95,144 @@ describe('FormRepeatableElement', () => {
 	});
 
 	describe('Template extraction', () => {
+		it.each(['aria-flowto', 'popovertarget', 'commandfor', 'itemref'])(
+			'preserves in-group associations for %s through addition and removal',
+			(reference) => {
+				const element = document.createElement('form-repeatable');
+				element.innerHTML = `<div ${reference}="hint-1">
+					<input name="entries[]"><p id="hint-1">Hint</p>
+				</div>`;
+				document.body.append(element);
+				const added = element.addGroup();
+				expect(added.element.getAttribute(reference)).toBe('hint-2');
+				element.removeGroup(1);
+				expect(added.element.getAttribute(reference)).toBe('hint-1');
+				expect(added.element.querySelector('p').id).toBe('hint-1');
+				element.remove();
+			},
+		);
+
+		it('renumbers mixed explicit and inferred in-group ID reference tokens', () => {
+			const element = document.createElement('form-repeatable');
+			element.innerHTML = `<div>
+				<label for="entry-1">Entry 1</label>
+				<input id="entry-1" name="entries[]" aria-describedby="explicit-{n} hint-1 external-9">
+				<p id="hint-1">Hint</p><p id="explicit-{n}">Explicit hint</p>
+			</div>`;
+			document.body.append(element);
+			const added = element.addGroup();
+			const input = added.element.querySelector('input');
+			expect(input.getAttribute('aria-describedby')).toBe(
+				'explicit-2 hint-2 external-9',
+			);
+			element.removeGroup(1);
+			expect(input.getAttribute('aria-describedby')).toBe(
+				'explicit-1 hint-1 external-9',
+			);
+			expect(added.element.querySelector('p').id).toBe('hint-1');
+			element.remove();
+		});
+
+		it('numbers complete group ordinals while preserving unrelated digits and defaults', () => {
+			const element = document.createElement('form-repeatable');
+			element.innerHTML = `<div class="layout-2026" data-url="/v2/2026">
+				<label for="entry-2026-1">Year 2026 entry 1</label>
+				<input id="entry-2026-1" name="entries[1]" value="555-0100"
+					aria-describedby="hint-2026-1 external-9">
+				<p id="hint-2026-1">Instructions for 2026</p>
+			</div>`;
+			document.body.append(element);
+			for (let count = 1; count < 12; count += 1) element.addGroup();
+			const last = element._groups[11];
+			const field = last.element.querySelector('input');
+			expect(field.id).toBe('entry-2026-12');
+			expect(field.name).toBe('entries[12]');
+			expect(last.element.querySelector('label').htmlFor).toBe(field.id);
+			expect(field.getAttribute('aria-describedby')).toBe(
+				'hint-2026-12 external-9',
+			);
+			expect(last.element.querySelector('label').textContent).toBe(
+				'Year 2026 entry 12',
+			);
+			field.value = 'User edit 2026';
+			expect(element.removeGroup(2)).toBe(true);
+			expect(field.id).toBe('entry-2026-11');
+			expect(field.name).toBe('entries[11]');
+			expect(last.id).toBe(12);
+			expect(last.index).toBe(10);
+			for (const group of element._groups) {
+				const input = group.element.querySelector('input');
+				expect(input.defaultValue).toBe('555-0100');
+				expect(group.element.className).toBe('layout-2026');
+				expect(group.element.getAttribute('data-url')).toBe('/v2/2026');
+				expect(group.element.querySelector('p').textContent).toBe(
+					'Instructions for 2026',
+				);
+			}
+			expect(field.value).toBe('User edit 2026');
+			expect(element.addGroup().element.querySelector('input').id).toBe(
+				'entry-2026-12',
+			);
+			element.remove();
+		});
+
+		it('retains explicit placeholder patterns through removal without inferring other template digits', () => {
+			const element = document.createElement('form-repeatable');
+			element.innerHTML = `<template><div data-url="/v2/entry/{n}" class="layout-2026">
+				<label for="entry-{n}-field">Entry {n} of 2026</label>
+				<input id="entry-{n}-field" name="entries[{n}]" value="555-0100"
+					aria-describedby="help-{n}-text external-9">
+				<span id="help-{n}-text">Unnumbered 2026</span>
+			</div></template>`;
+			document.body.append(element);
+			element.addGroup();
+			const added = element.addGroup();
+			element.removeGroup(2);
+			expect(added.element.querySelector('input').id).toBe(
+				'entry-2-field',
+			);
+			expect(added.element.querySelector('input').name).toBe(
+				'entries[2]',
+			);
+			expect(added.element.querySelector('label').textContent).toBe(
+				'Entry 2 of 2026',
+			);
+			expect(added.element.getAttribute('data-url')).toBe('/v2/entry/2');
+			expect(
+				added.element
+					.querySelector('input')
+					.getAttribute('aria-describedby'),
+			).toBe('help-2-text external-9');
+			expect(added.element.querySelector('input').defaultValue).toBe(
+				'555-0100',
+			);
+			element.remove();
+		});
+
+		it('infers only trailing initial ordinals and leaves later authored changes alone', () => {
+			const element = document.createElement('form-repeatable');
+			element.innerHTML = `<div><label for="entry-1">Standard 2026</label><input id="entry-1" name="entries[1]" value="2026"></div>
+				<div><label for="entry-2">Standard 2026 / Entry <strong>2</strong></label><input id="entry-2" name="entries[2]" value="2026"></div>`;
+			document.body.append(element);
+			const second = element._groups[1].element;
+			second.querySelector('input').getAttributeNode('name').value =
+				'authored[2026]';
+			const labelNumber = second.querySelector('strong').firstChild;
+			labelNumber.data = 'Custom 2026';
+			element.addGroup();
+			element.removeGroup(1);
+			expect(second.querySelector('label').textContent).toBe(
+				'Standard 2026 / Entry Custom 2026',
+			);
+			expect(second.querySelector('input').id).toBe('entry-1');
+			expect(second.querySelector('input').name).toBe('authored[2026]');
+			expect(second.querySelector('input').value).toBe('2026');
+			element.removeGroup(3);
+			expect(labelNumber.data).toBe('Custom 2026');
+			expect(second.querySelector('input').name).toBe('authored[2026]');
+			element.remove();
+		});
+
 		it('should use first child as template', () => {
 			const element = document.createElement('form-repeatable');
 			element.innerHTML = `

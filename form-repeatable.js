@@ -4,6 +4,61 @@ const labelDefaults = {
 	'remove-aria-label': '{label} {group}',
 };
 const sharedConfigurations = new WeakMap();
+const idReferences = new Set([
+	'for',
+	'list',
+	'form',
+	'headers',
+	'popovertarget',
+	'commandfor',
+	'itemref',
+	'aria-labelledby',
+	'aria-describedby',
+	'aria-controls',
+	'aria-flowto',
+	'aria-owns',
+	'aria-details',
+	'aria-errormessage',
+	'aria-activedescendant',
+]);
+
+function numberTemplate(value, number, indexed = false) {
+	if (value.includes('{n}')) return value;
+	const match = value.match(indexed ? /(\d+)(\]?)$/ : /(\d+)(\s*)$/);
+	if (!match || Number(match[1]) !== number) return null;
+	return value.slice(0, match.index) + '{n}' + match[2];
+}
+
+function numberedLabelTexts(texts, pattern) {
+	let offset = 0;
+	const ranges = texts.map((node) => {
+		const range = {
+			value: node.data,
+			start: offset,
+			end: offset + node.data.length,
+		};
+		offset = range.end;
+		return range;
+	});
+	const value = texts.map((node) => node.data).join('');
+	const matches = Array.from(value.matchAll(pattern));
+	for (const match of matches.reverse()) {
+		const start = match.index;
+		const end = start + match[0].length;
+		let inserted = false;
+		for (const range of ranges) {
+			if (start >= range.end || end <= range.start) continue;
+			const from = Math.max(start - range.start, 0);
+			const to = Math.min(end - range.start, range.end - range.start);
+			range.value =
+				range.value.slice(0, from) +
+				(inserted ? '' : '{n}') +
+				range.value.slice(to);
+			inserted = true;
+		}
+	}
+	return ranges.map((range) => range.value);
+}
 
 function validateRemoveTemplate(template) {
 	if (!template.includes('{label}'))
@@ -150,7 +205,7 @@ export class FormRepeatableElement extends HTMLElement {
 		this._disabled = false;
 		this._disabledStates = new WeakMap();
 		this._resetTimer = null;
-		this._countRegex = /(.*)(\d+)(.*)/;
+		this._numbering = new WeakMap();
 		this._listenersInitialized = false;
 		this._handleShadowClick = this._handleShadowClick.bind(this);
 		this._handleFormInteraction = this._handleFormInteraction.bind(this);
@@ -470,22 +525,7 @@ export class FormRepeatableElement extends HTMLElement {
 
 	// Convert numeric patterns to {n} placeholders in template
 	_templatize(element) {
-		// Process all attributes
-		for (const attr of element.attributes) {
-			const match = attr.value.match(this._countRegex);
-			if (match) {
-				const [, prefix, number, suffix] = match;
-				attr.value = `${prefix}{n}${suffix}`;
-			}
-		}
-
-		// Process text content in specific elements
-		this._replaceLabelText(element, this._countRegex, '$1{n}$3');
-
-		// Recurse through children
-		for (const child of element.children) {
-			this._templatize(child);
-		}
+		this._prepareNumbering(element, 1, 'template');
 	}
 
 	// Initialize groups from light DOM
@@ -499,6 +539,7 @@ export class FormRepeatableElement extends HTMLElement {
 		} else {
 			// Move existing children into shadow DOM
 			children.forEach((child, index) => {
+				this._prepareNumbering(child, index + 1, 'initial');
 				const group = {
 					id: this._nextId++,
 					element: child,
@@ -554,18 +595,80 @@ export class FormRepeatableElement extends HTMLElement {
 
 	// Fill template placeholders with actual values
 	_fillTemplate(element, number) {
-		// Process all attributes
-		for (const attr of element.attributes) {
-			attr.value = attr.value.replace(/{n}/g, number);
-		}
+		this._prepareNumbering(element, number, 'fill');
+	}
 
-		// Process text content
-		this._replaceLabelText(element, /{n}/g, String(number));
-
-		// Recurse through children
-		for (const child of element.children) {
-			this._fillTemplate(child, number);
+	_prepareNumbering(element, number, mode) {
+		const elements = [element, ...element.querySelectorAll('*')];
+		const ids = new Map();
+		for (const node of elements) {
+			if (!node.id) continue;
+			const template =
+				mode === 'fill'
+					? node.id.includes('{n}')
+						? node.id
+						: null
+					: numberTemplate(node.id, number);
+			if (template) ids.set(node.id, template);
 		}
+		for (const node of elements) {
+			for (const attr of node.attributes) {
+				let template = attr.value.includes('{n}') ? attr.value : null;
+				if (mode !== 'fill') {
+					if (attr.name === 'id' || attr.name === 'name') {
+						template = numberTemplate(
+							attr.value,
+							number,
+							attr.name === 'name',
+						);
+					} else if (idReferences.has(attr.name)) {
+						const references = attr.value.replace(
+							/\S+/g,
+							(id) => ids.get(id) || id,
+						);
+						if (references !== attr.value) template = references;
+					}
+				}
+				if (template) this._bindNumber(attr, template, number, mode);
+			}
+			const texts = this._labelTextNodes(node);
+			const value = texts.map((text) => text.data).join('');
+			if (
+				!value.includes('{n}') &&
+				(mode === 'fill' || !numberTemplate(value, number))
+			)
+				continue;
+			const templates = numberedLabelTexts(
+				texts,
+				value.includes('{n}') ? /{n}/g : /\d+(?=\s*$)/g,
+			);
+			texts.forEach((text, index) =>
+				this._bindNumber(text, templates[index], number, mode),
+			);
+		}
+	}
+
+	_bindNumber(node, template, number, mode) {
+		const property =
+			node.nodeType === Node.ATTRIBUTE_NODE ? 'value' : 'data';
+		const value =
+			mode === 'template' ? template : template.replace(/{n}/g, number);
+		if (mode !== 'template') {
+			this._numbering.set(node, { template, value });
+		}
+		if (node[property] !== value) node[property] = value;
+	}
+
+	_updateNumber(node, number) {
+		const binding = this._numbering.get(node);
+		if (!binding) return;
+		const property =
+			node.nodeType === Node.ATTRIBUTE_NODE ? 'value' : 'data';
+		if (node[property] !== binding.value) {
+			this._numbering.delete(node);
+			return;
+		}
+		this._bindNumber(node, binding.template, number, 'fill');
 	}
 
 	_labelTextNodes(element) {
@@ -588,70 +691,6 @@ export class FormRepeatableElement extends HTMLElement {
 		let text;
 		while ((text = walker.nextNode())) texts.push(text);
 		return texts;
-	}
-
-	_replaceLabelText(element, pattern, replacement) {
-		const texts = this._labelTextNodes(element);
-		const ranges = [];
-		let offset = 0;
-		for (const node of texts) {
-			ranges.push({
-				node,
-				start: offset,
-				end: offset + node.data.length,
-			});
-			offset += node.data.length;
-		}
-		const changes = [];
-		texts
-			.map((node) => node.data)
-			.join('')
-			.replace(pattern, (...args) => {
-				const original = args[0];
-				const value = original.replace(pattern, replacement);
-				let prefix = 0;
-				while (
-					prefix < original.length &&
-					original[prefix] === value[prefix]
-				)
-					prefix += 1;
-				let suffix = 0;
-				while (
-					suffix < original.length - prefix &&
-					suffix < value.length - prefix &&
-					original.at(-suffix - 1) === value.at(-suffix - 1)
-				)
-					suffix += 1;
-				if (original !== value) {
-					changes.push({
-						start: args.at(-2) + prefix,
-						end: args.at(-2) + original.length - suffix,
-						value: value.slice(prefix, value.length - suffix),
-					});
-				}
-				return value;
-			});
-		for (const change of changes.reverse()) {
-			let inserted = false;
-			for (const range of ranges) {
-				if (
-					change.start === change.end
-						? change.start > range.end || change.end < range.start
-						: change.start >= range.end || change.end <= range.start
-				)
-					continue;
-				const start = Math.max(change.start - range.start, 0);
-				const end = Math.min(
-					change.end - range.start,
-					range.end - range.start,
-				);
-				range.node.data =
-					range.node.data.slice(0, start) +
-					(inserted ? '' : change.value) +
-					range.node.data.slice(end);
-				inserted = true;
-			}
-		}
 	}
 
 	// Remove a group
@@ -695,23 +734,12 @@ export class FormRepeatableElement extends HTMLElement {
 
 	// Update numbering in a group's element
 	_updateGroupNumber(element, number) {
-		// Update attributes
 		for (const attr of element.attributes) {
-			const match = attr.value.match(this._countRegex);
-			if (match) {
-				const [, prefix, oldNumber, suffix] = match;
-				attr.value = `${prefix}${number}${suffix}`;
-			}
+			this._updateNumber(attr, number);
 		}
-
-		// Update text content
-		this._replaceLabelText(
-			element,
-			this._countRegex,
-			(_, prefix, oldNumber, suffix) => `${prefix}${number}${suffix}`,
-		);
-
-		// Recurse through children
+		for (const node of this._labelTextNodes(element)) {
+			this._updateNumber(node, number);
+		}
 		for (const child of element.children) {
 			this._updateGroupNumber(child, number);
 		}

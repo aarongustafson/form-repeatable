@@ -17,6 +17,43 @@ function configure(labels) {
 	return script;
 }
 
+it('renumbers a complete ordinal split across inline nodes', () => {
+	const element = document.createElement('form-repeatable');
+	element.innerHTML = Array.from({ length: 12 }, (_, index) => {
+		const number = String(index + 1);
+		return `<div><label>Entry <strong>${number.slice(0, -1)}</strong><em>${number.slice(-1)}</em><input name="entries[]"></label></div>`;
+	}).join('');
+	document.body.append(element);
+	const tenth = element._groups[9].element;
+	const strong = tenth.querySelector('strong');
+	const em = tenth.querySelector('em');
+	expect(tenth.querySelector('label').textContent).toBe('Entry 10');
+	element.removeGroup(1);
+	expect(tenth.querySelector('label').textContent).toBe('Entry 9');
+	expect(tenth.querySelector('strong')).toBe(strong);
+	expect(tenth.querySelector('em')).toBe(em);
+});
+
+it('fills and retains explicit placeholders split across inline nodes', () => {
+	const element = document.createElement('form-repeatable');
+	element.innerHTML =
+		'<template><div><label>Entry <strong>{</strong><em>n}</em> / <span>{n}</span><input name="entries[]"></label></div></template>';
+	document.body.append(element);
+	const added = element.addGroup();
+	const strong = added.element.querySelector('strong');
+	const em = added.element.querySelector('em');
+	expect(added.element.querySelector('label').textContent).toBe(
+		'Entry 2 / 2',
+	);
+	element.removeGroup(1);
+	expect(added.element.querySelector('label').textContent).toBe(
+		'Entry 1 / 1',
+	);
+	expect(added.element.querySelector('strong')).toBe(strong);
+	expect(added.element.querySelector('em')).toBe(em);
+	expect(added.element.querySelector('span').textContent).toBe('1');
+});
+
 it('preserves text in all native labelable controls during automatic numbering', () => {
 	const element = document.createElement('form-repeatable');
 	element.innerHTML = `<div><label>Entry 1<output>Result 7</output><meter>Meter 8</meter><progress>Progress 9</progress><input name="entries[]"></label></div>`;
@@ -35,13 +72,13 @@ it('preserves text in all native labelable controls during automatic numbering',
 	);
 });
 
-it('numbers text once when a label is inside a legend', () => {
+it('preserves non-ordinal text when a label is inside a legend', () => {
 	const element = document.createElement('form-repeatable');
 	element.innerHTML = `<fieldset><legend><label>Option 1 of 3<input name="entries[]"></label></legend></fieldset>`;
 	document.body.append(element);
 	const added = element.addGroup();
 	expect(added.element.querySelector('label').textContent).toBe(
-		'Option 1 of 2',
+		'Option 1 of 3',
 	);
 });
 

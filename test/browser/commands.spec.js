@@ -1,5 +1,229 @@
 import { test, expect } from '@playwright/test';
 
+test('renumbered in-group references preserve native popover controls and related ID associations', async ({
+	page,
+}) => {
+	await page.route('**/test/target-references', (route) =>
+		route.fulfill({
+			contentType: 'text/html',
+			body: `<!doctype html><html lang="en"><title>Target references</title>
+				<script type="module" src="/define.js"></script>
+				<p id="external-9">External reference</p>
+				<form-repeatable><div itemscope itemref="details-1 external-9">
+					<label for="entry-1">Entry 1</label>
+					<input id="entry-1" name="entries[]" aria-flowto="details-1">
+					<button type="button" popovertarget="details-1">Open details</button>
+					<button type="button" commandfor="details-1" command="show-popover">Command</button>
+					<div id="details-1" popover><p itemprop="description">Details</p></div>
+				</div></form-repeatable></html>`,
+		}),
+	);
+	await page.goto('/test/target-references');
+	const host = page.locator('form-repeatable');
+	await expect(
+		host.getByRole('button', { name: 'Add Another', exact: true }),
+	).toBeVisible();
+	await host.evaluate((element) => element.addGroup());
+	const group = host.locator('[part="group"][data-group-id="2"]');
+	for (const number of [2, 1]) {
+		await expect(group.locator('input')).toHaveAttribute(
+			'aria-flowto',
+			`details-${number}`,
+		);
+		await expect(group.locator('[itemscope]')).toHaveAttribute(
+			'itemref',
+			`details-${number} external-9`,
+		);
+		await expect(
+			group.getByRole('button', { name: 'Command', exact: true }),
+		).toHaveAttribute('commandfor', `details-${number}`);
+		const open = group.getByRole('button', {
+			name: 'Open details',
+			exact: true,
+		});
+		await expect(open).toHaveAttribute(
+			'popovertarget',
+			`details-${number}`,
+		);
+		await open.click();
+		const panel = group.locator(`[id="details-${number}"]`);
+		await expect(panel).toBeVisible();
+		await panel.evaluate((element) => element.hidePopover());
+		if (number === 2)
+			await host.evaluate((element) => element.removeGroup(1));
+	}
+});
+
+for (const explicit of [true, false]) {
+	test(`${explicit ? 'explicit' : 'inferred'} full group numbers preserve identifiers, native references and unrelated defaults past ten groups`, async ({
+		page,
+	}) => {
+		const group = (number) => {
+			const text = String(number);
+			return `<div class="layout-2026" data-url="/v2/2026">
+			<label for="entry-${number}"><strong>Entry ${text.slice(0, -1)}</strong><em>${text.slice(-1)}</em></label>
+			<input id="entry-${number}" name="entries[${number}]" value="555-0100"
+				aria-describedby="explicit-{n} hint-${number} external-9">
+			<p id="hint-${number}">Guidance for 2026</p>
+			<p id="explicit-{n}">Additional guidance</p>
+		</div>`;
+		};
+		await page.route('**/test/numbering', (route) =>
+			route.fulfill({
+				contentType: 'text/html',
+				body: `<!doctype html><html lang="en"><title>Group numbers</title>
+					<script type="module" src="/define.js"></script>
+					<p id="external-9">Shared guidance</p>
+					<form><form-repeatable>${
+						explicit
+							? `<template>${group('{n}')}</template>`
+							: Array.from({ length: 12 }, (_, index) =>
+									group(index + 1),
+								).join('')
+					}</form-repeatable></form></html>`,
+			}),
+		);
+		await page.goto('/test/numbering');
+		const host = page.locator('form-repeatable');
+		await expect(
+			host.getByRole('button', { name: 'Add Another', exact: true }),
+		).toBeVisible();
+		const result = await host.evaluate((element) => {
+			while (element.groupCount < 12) element.addGroup();
+			const groups = Array.from(
+				element.shadowRoot.querySelectorAll('[part="group"]'),
+			);
+			const last = groups.at(-1).querySelector('.content > div');
+			const input = last.querySelector('input');
+			const label = input.labels[0];
+			const strong = label.querySelector('strong');
+			const em = label.querySelector('em');
+			const snapshot = [];
+			element.addEventListener('form-repeatable:removed', (event) => {
+				snapshot.push({
+					id: event.detail.group.id,
+					index: event.detail.group.index,
+					count: event.detail.groupCount,
+				});
+			});
+			input.value = 'Edited 2026';
+			input.dispatchEvent(new Event('input', { bubbles: true }));
+			input.focus();
+			element.removeGroup(2);
+			element.removeGroup(10);
+			const preserved =
+				last.querySelector('input') === input &&
+				input.labels[0] === label &&
+				label.querySelector('strong') === strong &&
+				label.querySelector('em') === em &&
+				element.shadowRoot.activeElement === input;
+			const lastBeforeAdd = {
+				id: Number(last.closest('[part="group"]').dataset.groupId),
+				field: input.id,
+				name: input.name,
+			};
+			const added = element.addGroup();
+			const fields = Array.from(
+				element.shadowRoot.querySelectorAll('input'),
+			);
+			return {
+				preserved,
+				lastBeforeAdd,
+				snapshot,
+				added: { id: added.id, index: added.index },
+				ids: fields.map((field) => field.id),
+				names: fields.map((field) => field.name),
+				labelsMatch: fields.every(
+					(field, index) =>
+						field.labels.length === 1 &&
+						field.labels[0].htmlFor === field.id &&
+						field.labels[0].textContent === `Entry ${index + 1}`,
+				),
+				referencesMatch: fields.every(
+					(field, index) =>
+						field.getAttribute('aria-describedby') ===
+							`explicit-${index + 1} hint-${index + 1} external-9` &&
+						field.closest('.content').querySelector('p').id ===
+							`hint-${index + 1}` &&
+						field.closest('.content').querySelectorAll('p')[1]
+							.id === `explicit-${index + 1}`,
+				),
+				unchanged: fields.every(
+					(field) =>
+						field.defaultValue === '555-0100' &&
+						field
+							.closest('.layout-2026')
+							.getAttribute('data-url') === '/v2/2026' &&
+						field.closest('.content').querySelector('p')
+							.textContent === 'Guidance for 2026',
+				),
+				values: Array.from(
+					new FormData(element.closest('form')).entries(),
+				),
+			};
+		});
+		const names = Array.from(
+			{ length: 11 },
+			(_, index) => `entries[${index + 1}]`,
+		);
+		expect(result).toEqual({
+			preserved: true,
+			lastBeforeAdd: { id: 12, field: 'entry-10', name: 'entries[10]' },
+			snapshot: [
+				{ id: 2, index: 1, count: 11 },
+				{ id: 10, index: 8, count: 10 },
+			],
+			added: { id: 13, index: 10 },
+			ids: Array.from({ length: 11 }, (_, index) => `entry-${index + 1}`),
+			names,
+			labelsMatch: true,
+			referencesMatch: true,
+			unchanged: true,
+			values: names.map((name, index) => [
+				name,
+				index === 9 ? 'Edited 2026' : '555-0100',
+			]),
+		});
+		await expect(
+			host.getByRole('textbox', { name: 'Entry 10', exact: true }),
+		).toHaveValue('Edited 2026');
+		const authored = await host.evaluate((element) => {
+			const groups =
+				element.shadowRoot.querySelectorAll('[part="group"]');
+			const field = groups[groups.length - 1].querySelector('input');
+			const label = field.labels[0];
+			const owner = label.querySelector('em').textContent.trim()
+				? label.querySelector('em')
+				: label.querySelector('strong');
+			const text = owner.firstChild;
+			field.getAttributeNode('name').value = 'authored[2026]';
+			text.data = 'Authored 2026';
+			const authoredLabel = label.textContent;
+			field.value = 'Retained edit 2026';
+			field.dispatchEvent(new Event('input', { bubbles: true }));
+			element.removeGroup(1);
+			return {
+				id: field.id,
+				name: field.name,
+				labelStable: field.labels[0].textContent === authoredLabel,
+				text: text.data,
+				sameText: label.contains(owner) && owner.firstChild === text,
+				value: new FormData(element.closest('form')).get(
+					'authored[2026]',
+				),
+			};
+		});
+		expect(authored).toEqual({
+			id: 'entry-10',
+			name: 'authored[2026]',
+			labelStable: true,
+			text: 'Authored 2026',
+			sameText: true,
+			value: 'Retained edit 2026',
+		});
+	});
+}
+
 for (const explicit of [true, false]) {
 	test(`${explicit ? 'template' : 'authored'} implicit labels preserve fields, markup, names and native data through addition and removal`, async ({
 		page,

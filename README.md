@@ -124,10 +124,10 @@ You can provide multiple initial groups that will be moved into the shadow DOM:
 
 Each direct child element becomes a group; keep unrelated headings and other
 content outside the component. The component preserves initial field values.
-New groups start from the first group’s authored defaults, not its current edits,
-then apply numbering. Adding a fourth phone here changes the template’s
-`value="555-0100"` to `555-0104`; it doesn’t create a blank field. Use a blank
-explicit template when new groups shouldn’t carry an initial value.
+New groups start from the first group’s authored defaults, not its current edits.
+Adding a fourth phone here keeps `value="555-0100"`; it doesn’t create a blank
+field. Use a blank explicit template when new groups shouldn’t carry an initial
+value.
 
 Put related fields inside one container, such as a `fieldset` with a `legend`.
 The [guest and education demos](./demo/index.html#related-fields) show inputs,
@@ -166,13 +166,28 @@ Use distinct ID prefixes for each component on a page. Names such as `phones[]`
 stay the same across groups, producing repeated form entries. Numbered names,
 IDs, and label `for` values change when groups are removed and renumbered.
 
-Automatic numbering scans every attribute and label/legend text; it isn’t
-limited to IDs. Its current pattern replaces the last digit it finds, not a
-whole multi-digit number. Avoid unrelated digits in defaults, URLs, and other
-attributes. Explicit `{n}` placeholders give you control when adding groups,
-but removal still uses automatic numbering. Check removal carefully if your
-groups can reach double-digit counts. Renumbering can also change a field’s
-authored default and its current value if the user hasn’t edited it.
+Automatic numbering recognizes a complete trailing number in an `id` or
+`name`, including indexed names such as `entries[1]`. That number must match
+the authored group’s one-based position. It also recognizes a matching trailing
+number at the end of the combined eligible label/legend text. Author initial groups sequentially,
+starting at `1`; use `{n}` when numbering belongs elsewhere in a string.
+Label `for` and other ID references, such as `aria-describedby`, follow numbered
+IDs within their own group, including lists that mix `{n}` with inferred IDs.
+This also includes `aria-flowto`, `popovertarget`, `commandfor`, and `itemref`.
+References outside the group stay unchanged.
+
+Explicit `{n}` patterns are retained through additions and removals, including
+in attributes such as `data-*` and `value`. Without a placeholder, defaults,
+URLs, classes, dates, and unrelated prose stay unchanged. Numbers can span
+multiple digits or inline nodes, as can an explicit placeholder. Inline elements
+are preserved; a number spanning nodes is written into its first text node.
+Group metadata IDs remain stable even when the displayed
+ordinal, field IDs, and names change.
+
+This replaces the earlier scan of every attribute and its last digit. If you
+relied on that behavior outside the supported automatic patterns, use explicit
+placeholders. Later authored changes to a tracked attribute or text node stop
+automatic updates to that value; newly inserted nodes are not inferred.
 
 An empty template or missing initial group logs an error; Add cannot create a
 group without a usable template.
