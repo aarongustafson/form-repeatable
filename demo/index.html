@@ -18,9 +18,7 @@
 			<h1>&lt;form-repeatable&gt;</h1>
 			<p class="lede">
 				Add and remove related form fields as a group, with numbered
-				labels and values included in the containing form. See the
-				<a href="../">README</a>
-				for installation and API documentation.
+				labels and values included in the containing form.
 			</p>
 			<nav aria-label="Component resources">
 				<a
@@ -77,16 +75,17 @@
 				hidden=""
 			></p>
 
-			<p>
-				Use the labeled fields and Add/Remove text buttons. Without
-				JavaScript or after a module-loading failure, authored initial
-				fields retain their labels and values. Explicit templates are
-				inert until enhancement; use initial groups when a native
-				fallback is needed.
+			<p class="note">
+				<strong>Try the examples.</strong> Use the labeled fields and
+				Add/Remove text buttons. Without JavaScript or after a
+				module-loading failure, authored initial fields retain their
+				labels and values. Explicit templates are inert until
+				enhancement; use initial groups when a native fallback is
+				needed.
 			</p>
 			<!-- Basic Example -->
-			<section id="initial-fields">
-				<h2>Start with a labeled field</h2>
+			<section class="demo-section" id="travel-stops">
+				<h2 id="initial-fields">Add travel stops</h2>
 				<p>
 					Wrap the first group in
 					<code>&lt;form-repeatable&gt;</code>. Add Another copies it
@@ -94,29 +93,25 @@
 					the initial field stays editable.
 				</p>
 
-				<div class="demo-section" id="travel-stops">
-					<h3>Travel Stops</h3>
-					<p>
-						Add stops to your journey, then remove one. Remove
-						buttons name the stop they delete. Keyboard users can
-						activate either action with Enter or Space; focus stays
-						on an available action after the groups change.
-					</p>
-					<div class="code-demo-pair">
-						<tabbed-interface
-							data-demo-tabs=""
-							presentation="linear"
-							><h4 hidden="" data-demo-tab="code">Code</h4>
-							<micro-lighter
-								class="code-panel"
-								language="html"
-								controls="copy"
-								data-label="HTML"
-							>
-								<pre
-									aria-label="Travel Stops code 1"
-									tabindex="0"
-								><code><mark>&lt;form-repeatable&gt;</mark>
+				<p>
+					Add stops to your journey, then remove one. Remove buttons
+					name the stop they delete. Keyboard users can activate
+					either action with Enter or Space; focus stays on an
+					available action after the groups change.
+				</p>
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs="" presentation="linear"
+						><h3 hidden="" data-demo-tab="code">Code</h3>
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								aria-label="Travel Stops code 1"
+								tabindex="0"
+							><code><mark>&lt;form-repeatable&gt;</mark>
     &lt;div&gt;
       &lt;label for="stop-1"&gt;Stop 1&lt;/label&gt;
       &lt;input id="stop-1" type="text"
@@ -124,69 +119,63 @@
              placeholder="Enter location"&gt;
     &lt;/div&gt;
 <mark>&lt;/form-repeatable&gt;</mark></code></pre>
-							</micro-lighter>
-							<h4 hidden="" data-demo-tab="live">Live example</h4>
-							<div class="demo" data-demo-label="Live example">
-								<form id="basic-form">
-									<fieldset>
-										<legend>Trip Information</legend>
-										<form-repeatable>
-											<div>
-												<label for="stop-1"
-													>Stop 1</label
-												>
-												<input
-													id="stop-1"
-													type="text"
-													name="stops[]"
-													placeholder="Enter location"
-												/>
-											</div>
-										</form-repeatable>
-									</fieldset>
-								</form></div
-						></tabbed-interface>
-					</div>
+						</micro-lighter>
+						<h3 hidden="" data-demo-tab="live">Live example</h3>
+						<div class="demo" data-demo-label="Live example">
+							<form id="basic-form">
+								<fieldset>
+									<legend>Trip Information</legend>
+									<form-repeatable>
+										<div>
+											<label for="stop-1">Stop 1</label>
+											<input
+												id="stop-1"
+												type="text"
+												name="stops[]"
+												placeholder="Enter location"
+											/>
+										</div>
+									</form-repeatable>
+								</fieldset>
+							</form></div
+					></tabbed-interface>
 				</div>
 			</section>
 
 			<!-- Pre-populated Removable Fields -->
-			<section id="initial-values">
-				<h2>Keep initial values</h2>
+			<section class="demo-section" id="contact-information">
+				<h2 id="initial-values">Keep saved phone numbers</h2>
 				<p>
 					Author several groups when you already have values to edit.
 					Their labels and values remain available before enhancement
 					and if the module fails to load.
 				</p>
 
-				<div class="demo-section" id="contact-information">
-					<h3>Contact Information</h3>
-					<p>
-						These three phone fields start with saved values. New
-						groups start from the first field’s authored default,
-						not its current edits. Numbering also changes digits in
-						<code>value</code> attributes. Use an explicit template
-						if new fields should start blank, and see the
-						<a href="../#numbering-and-field-names"
-							>numbering reference</a
+				<p>
+					These three phone fields start with saved values. New groups
+					start from the first field’s authored default, not its
+					current edits. Add a fourth phone to see
+					<code>555-0100</code> copied unchanged, then remove a middle
+					group to see the labels close the gap. Use an explicit
+					template if new fields should start blank. The
+					<a href="../#numbering-and-field-names"
+						>numbering reference</a
+					>
+					explains which values change with the group number.
+				</p>
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs="" presentation="linear"
+						><h3 hidden="" data-demo-tab="code">Code</h3>
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
 						>
-						before using numbered defaults.
-					</p>
-					<div class="code-demo-pair">
-						<tabbed-interface
-							data-demo-tabs=""
-							presentation="linear"
-							><h4 hidden="" data-demo-tab="code">Code</h4>
-							<micro-lighter
-								class="code-panel"
-								language="html"
-								controls="copy"
-								data-label="HTML"
-							>
-								<pre
-									aria-label="Contact Information code 2"
-									tabindex="0"
-								><code><mark>&lt;form-repeatable&gt;</mark>
+							<pre
+								aria-label="Contact Information code 2"
+								tabindex="0"
+							><code><mark>&lt;form-repeatable&gt;</mark>
   &lt;div&gt;
     &lt;label for="phone-1"&gt;Phone 1&lt;/label&gt;
     &lt;input id="phone-1" type="tel"
@@ -199,64 +188,52 @@
            name="phones[]"
            value="555-0101"&gt;
   &lt;/div&gt;
-  &lt;div&gt;
-    &lt;label for="phone-3"&gt;Phone 3&lt;/label&gt;
-    &lt;input id="phone-3" type="tel"
-           name="phones[]"
-           value="555-0102"&gt;
-  &lt;/div&gt;
+  &lt;!-- More saved phone groups follow the same pattern. --&gt;
 <mark>&lt;/form-repeatable&gt;</mark></code></pre>
-							</micro-lighter>
-							<h4 hidden="" data-demo-tab="live">Live example</h4>
-							<div class="demo" data-demo-label="Live example">
-								<form id="prepopulated-form">
-									<fieldset>
-										<legend>Phone Numbers</legend>
-										<form-repeatable>
-											<div>
-												<label for="phone-1"
-													>Phone 1</label
-												>
-												<input
-													id="phone-1"
-													type="tel"
-													name="phones[]"
-													value="555-0100"
-												/>
-											</div>
-											<div>
-												<label for="phone-2"
-													>Phone 2</label
-												>
-												<input
-													id="phone-2"
-													type="tel"
-													name="phones[]"
-													value="555-0101"
-												/>
-											</div>
-											<div>
-												<label for="phone-3"
-													>Phone 3</label
-												>
-												<input
-													id="phone-3"
-													type="tel"
-													name="phones[]"
-													value="555-0102"
-												/>
-											</div>
-										</form-repeatable>
-									</fieldset>
-								</form></div
-						></tabbed-interface>
-					</div>
+						</micro-lighter>
+						<h3 hidden="" data-demo-tab="live">Live example</h3>
+						<div class="demo" data-demo-label="Live example">
+							<form id="prepopulated-form">
+								<fieldset>
+									<legend>Phone Numbers</legend>
+									<form-repeatable>
+										<div>
+											<label for="phone-1">Phone 1</label>
+											<input
+												id="phone-1"
+												type="tel"
+												name="phones[]"
+												value="555-0100"
+											/>
+										</div>
+										<div>
+											<label for="phone-2">Phone 2</label>
+											<input
+												id="phone-2"
+												type="tel"
+												name="phones[]"
+												value="555-0101"
+											/>
+										</div>
+										<div>
+											<label for="phone-3">Phone 3</label>
+											<input
+												id="phone-3"
+												type="tel"
+												name="phones[]"
+												value="555-0102"
+											/>
+										</div>
+									</form-repeatable>
+								</fieldset>
+							</form></div
+					></tabbed-interface>
 				</div>
 			</section>
 
 			<!-- Explicit Template Element -->
-			<section id="explicit-templates">
-				<h2>Choose a template for new groups</h2>
+			<section class="demo-section" id="email-template">
+				<h2 id="explicit-templates">Start new email fields blank</h2>
 				<p>
 					Use <code>&lt;template&gt;</code> to define new groups with
 					<code>{n}</code> placeholders in labels and attributes. You
@@ -264,28 +241,24 @@
 					fallback with different defaults.
 				</p>
 
-				<div class="demo-section" id="email-template">
-					<h3>Email Addresses</h3>
-					<p>
-						This template-only example creates one email field after
-						enhancement. Without JavaScript, the template stays
-						inert: it provides no editable email field.
-					</p>
-					<div class="code-demo-pair">
-						<tabbed-interface
-							data-demo-tabs=""
-							presentation="linear"
-							><h4 hidden="" data-demo-tab="code">Code</h4>
-							<micro-lighter
-								class="code-panel"
-								language="html"
-								controls="copy"
-								data-label="HTML"
-							>
-								<pre
-									aria-label="Email Addresses code 4"
-									tabindex="0"
-								><code><mark>&lt;form-repeatable&gt;</mark>
+				<p>
+					This template-only example creates one email field after
+					enhancement. Without JavaScript, the template stays inert:
+					it provides no editable email field.
+				</p>
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs="" presentation="linear"
+						><h3 hidden="" data-demo-tab="code">Code</h3>
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								aria-label="Email Addresses code 4"
+								tabindex="0"
+							><code><mark>&lt;form-repeatable&gt;</mark>
   <mark>&lt;template&gt;</mark>
     &lt;div&gt;
       &lt;label for="email-<mark>{n}</mark>"&gt;Email <mark>{n}</mark>&lt;/label&gt;
@@ -296,69 +269,66 @@
     &lt;/div&gt;
   <mark>&lt;/template&gt;</mark>
 <mark>&lt;/form-repeatable&gt;</mark></code></pre>
-							</micro-lighter>
-							<h4 hidden="" data-demo-tab="live">Live example</h4>
-							<div class="demo" data-demo-label="Live example">
-								<form id="template-form">
-									<fieldset>
-										<legend>Contact Emails</legend>
-										<form-repeatable>
-											<template>
-												<div>
-													<label for="email-{n}"
-														>Email {n}</label
-													>
-													<input
-														id="email-{n}"
-														type="email"
-														name="emails[]"
-														placeholder="user@example.com"
-													/>
-												</div>
-											</template>
-										</form-repeatable>
-									</fieldset>
-								</form></div
-						></tabbed-interface>
-					</div>
+						</micro-lighter>
+						<h3 hidden="" data-demo-tab="live">Live example</h3>
+						<div class="demo" data-demo-label="Live example">
+							<form id="template-form">
+								<fieldset>
+									<legend>Contact Emails</legend>
+									<form-repeatable>
+										<template>
+											<div>
+												<label for="email-{n}"
+													>Email {n}</label
+												>
+												<input
+													id="email-{n}"
+													type="email"
+													name="emails[]"
+													placeholder="user@example.com"
+												/>
+											</div>
+										</template>
+									</form-repeatable>
+								</fieldset>
+							</form></div
+					></tabbed-interface>
 				</div>
 			</section>
 
 			<!-- Min/Max Constraints -->
-			<section id="group-limits">
-				<h2>Limit the number of groups</h2>
+			<section class="demo-section" id="team-members">
+				<h2 id="group-limits">
+					Keep a team between two and five members
+				</h2>
 				<p>
 					Control the number of allowed groups with
 					<code>min</code> and <code>max</code> attributes.
 				</p>
 
-				<div class="demo-section" id="team-members">
-					<h3>Team Members (2-5 allowed)</h3>
-					<p>
-						Author two initial fields: <code>min="2"</code> prevents
-						removal below two but doesn’t create missing fields.
-						Remove buttons disappear at the minimum, and Add
-						disappears at five. See the
-						<a href="../#attributes-and-properties"
-							>attribute reference</a
+				<p>
+					Author two initial fields: <code>min="2"</code> prevents
+					removal below two but doesn’t create missing fields. Remove
+					buttons disappear at the minimum, and Add disappears at
+					five. See the
+					<a href="../#attributes-and-properties"
+						>attribute reference</a
+					>
+					for invalid values.
+				</p>
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs="" presentation="linear"
+						><h3 hidden="" data-demo-tab="code">Code</h3>
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
 						>
-						for invalid values.
-					</p>
-					<div class="code-demo-pair">
-						<tabbed-interface
-							data-demo-tabs=""
-							presentation="linear"
-							><h4 hidden="" data-demo-tab="code">Code</h4>
-							<micro-lighter
-								class="code-panel"
-								language="html"
-								controls="copy"
-								data-label="HTML"
-							>
-								<pre
-									aria-label="Team Members (2-5 allowed) code 3"
-									tabindex="0"
-								><code><mark>&lt;form-repeatable min="2" max="5"&gt;</mark>
+							<pre
+								aria-label="Team Members (2-5 allowed) code 3"
+								tabindex="0"
+							><code><mark>&lt;form-repeatable min="2" max="5"&gt;</mark>
   &lt;div&gt;
     &lt;label for="member-1"&gt;Member 1&lt;/label&gt;
     &lt;input id="member-1" type="text"
@@ -370,44 +340,40 @@
            name="members[]" placeholder="Team member name"&gt;
   &lt;/div&gt;
 <mark>&lt;/form-repeatable&gt;</mark></code></pre>
-							</micro-lighter>
-							<h4 hidden="" data-demo-tab="live">Live example</h4>
-							<div class="demo" data-demo-label="Live example">
-								<form id="minmax-form">
-									<fieldset>
-										<legend>Project Team</legend>
-										<p>
-											Teams can be between 2 and 5
-											members.
-										</p>
-										<form-repeatable min="2" max="5">
-											<div>
-												<label for="member-1"
-													>Member 1</label
-												>
-												<input
-													id="member-1"
-													type="text"
-													name="members[]"
-													placeholder="Team member name"
-												/>
-											</div>
-											<div>
-												<label for="member-2"
-													>Member 2</label
-												>
-												<input
-													id="member-2"
-													type="text"
-													name="members[]"
-													placeholder="Team member name"
-												/>
-											</div>
-										</form-repeatable>
-									</fieldset>
-								</form></div
-						></tabbed-interface>
-					</div>
+						</micro-lighter>
+						<h3 hidden="" data-demo-tab="live">Live example</h3>
+						<div class="demo" data-demo-label="Live example">
+							<form id="minmax-form">
+								<fieldset>
+									<legend>Project Team</legend>
+									<p>Teams can be between 2 and 5 members.</p>
+									<form-repeatable min="2" max="5">
+										<div>
+											<label for="member-1"
+												>Member 1</label
+											>
+											<input
+												id="member-1"
+												type="text"
+												name="members[]"
+												placeholder="Team member name"
+											/>
+										</div>
+										<div>
+											<label for="member-2"
+												>Member 2</label
+											>
+											<input
+												id="member-2"
+												type="text"
+												name="members[]"
+												placeholder="Team member name"
+											/>
+										</div>
+									</form-repeatable>
+								</fieldset>
+							</form></div
+					></tabbed-interface>
 				</div>
 			</section>
 
@@ -613,7 +579,12 @@
 					<a href="../#button-vocabulary-and-translation"
 						>label reference</a
 					>
-					for how the component names each Remove action.
+					for how the component names each Remove action. For several
+					instances, try the
+					<a href="./shared-labels.html"
+						>shared French wording example</a
+					>, including an instance override and invalid-configuration
+					recovery.
 				</p>
 
 				<div class="demo-section" id="shopping-list">
@@ -865,8 +836,8 @@
 					</div>
 				</div>
 
-				<div class="info-box">
-					<h4>What the output contains</h4>
+				<div class="note">
+					<h3>What the output contains</h3>
 					<p>
 						When you submit the form, notice how the FormData
 						includes:
@@ -979,37 +950,28 @@
 			</section>
 
 			<!-- Events -->
-			<section id="group-events">
-				<h2>Events</h2>
+			<section class="demo-section" id="event-logging">
+				<h2 id="group-events">Respond when ingredients change</h2>
 				<p>
-					Listen to custom events fired when groups are added or
-					removed.
+					Add or remove an ingredient to see its event name and
+					current group count. Your application can listen for these
+					events without inspecting the generated buttons. The
+					<a href="../#events">event reference</a> describes the full
+					detail object.
 				</p>
-
-				<div class="demo-section" id="event-logging">
-					<h3>Event Logging</h3>
-					<p>
-						Add or remove an ingredient to see its event name and
-						current group count. Your application can listen for
-						these events without inspecting the generated buttons.
-						The <a href="../#events">event reference</a> describes
-						the full detail object.
-					</p>
-					<div class="code-demo-pair">
-						<tabbed-interface
-							data-demo-tabs=""
-							presentation="linear"
-							><h4 hidden="" data-demo-tab="code">Code</h4>
-							<micro-lighter
-								class="code-panel"
-								language="html"
-								controls="copy"
-								data-label="HTML"
-							>
-								<pre
-									aria-label="Event Logging code 8"
-									tabindex="0"
-								><code><mark>&lt;form-repeatable id="event-repeatable"&gt;</mark>
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs="" presentation="linear"
+						><h3 hidden="" data-demo-tab="code">Code</h3>
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								aria-label="Event Logging code 8"
+								tabindex="0"
+							><code><mark>&lt;form-repeatable id="event-repeatable"&gt;</mark>
   &lt;div&gt;
     &lt;label for="ingredient-1"&gt;
       Ingredient 1
@@ -1034,39 +996,38 @@
     console.log('Removed:', e.detail.groupCount);
   <mark>});</mark>
 &lt;/script&gt;</code></pre>
-							</micro-lighter>
-							<h4 hidden="" data-demo-tab="live">Live example</h4>
-							<div class="demo" data-demo-label="Live example">
-								<form id="events-form">
-									<fieldset>
-										<legend>Ingredients</legend>
-										<form-repeatable id="event-repeatable">
-											<div>
-												<label for="ingredient-1"
-													>Ingredient 1</label
-												>
-												<input
-													id="ingredient-1"
-													type="text"
-													name="ingredients[]"
-													placeholder="Add ingredient"
-												/>
-											</div>
-										</form-repeatable>
-									</fieldset>
-								</form>
-								<div class="output" id="events-output">
-									<h4>Event Log:</h4>
-									<pre id="event-log"></pre>
-								</div></div
-						></tabbed-interface>
-					</div>
+						</micro-lighter>
+						<h3 hidden="" data-demo-tab="live">Live example</h3>
+						<div class="demo" data-demo-label="Live example">
+							<form id="events-form">
+								<fieldset>
+									<legend>Ingredients</legend>
+									<form-repeatable id="event-repeatable">
+										<div>
+											<label for="ingredient-1"
+												>Ingredient 1</label
+											>
+											<input
+												id="ingredient-1"
+												type="text"
+												name="ingredients[]"
+												placeholder="Add ingredient"
+											/>
+										</div>
+									</form-repeatable>
+								</fieldset>
+							</form>
+							<div class="output" id="events-output">
+								<h4>Event Log:</h4>
+								<pre id="event-log"></pre>
+							</div></div
+					></tabbed-interface>
 				</div>
 			</section>
 
 			<!-- Custom Styling -->
-			<section id="custom-styling">
-				<h2>Custom Styling with ::part()</h2>
+			<section class="demo-section" id="styled-buttons">
+				<h2 id="custom-styling">Style the group controls</h2>
 				<p>
 					Use CSS <code>::part()</code> to style the existing controls
 					and group wrappers. See the
@@ -1074,30 +1035,28 @@
 					and the page stylesheet snapshot’s limits.
 				</p>
 
-				<div class="demo-section" id="styled-buttons">
-					<h3>Styled Buttons</h3>
-					<p>
-						This example uses <code>::part()</code> selectors to
-						customize button appearance. Both actions keep text
-						labels and native focus; color is supplementary. Resize
-						the window below 600px to see Remove stack below the
-						fields; this is demo CSS, not a runtime requirement.
-					</p>
-					<div class="code-demo-pair">
-						<tabbed-interface
-							data-demo-tabs=""
-							presentation="linear"
-							><h4 hidden="" data-demo-tab="code">Code</h4>
-							<micro-lighter
-								class="code-panel"
-								language="html"
-								controls="copy"
-								data-label="HTML"
-							>
-								<pre
-									aria-label="Styled Buttons code 9"
-									tabindex="0"
-								><code>&lt;style&gt;
+				<p>
+					This example uses <code>::part()</code> selectors to
+					customize button appearance. Both actions keep text labels
+					and native focus; color is supplementary. Remove stacks
+					below the fields when the live panel is narrower than 600px,
+					even in a wide window. The <code>.demo</code> wrapper
+					supplies the size container; use your own panel selector in
+					an application.
+				</p>
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs="" presentation="linear"
+						><h3 hidden="" data-demo-tab="code">Code</h3>
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								aria-label="Styled Buttons code 9"
+								tabindex="0"
+							><code>&lt;style&gt;
   form-repeatable.custom<mark>::part(button)</mark> {
     border: 1px solid currentColor;
     padding: 0.5rem 1rem;
@@ -1130,7 +1089,11 @@
     margin-bottom: 0.5rem;
   }
 
-  @media (max-width: 600px) {
+  .demo {
+    container-type: inline-size;
+  }
+
+  @container (max-width: 600px) {
     form-repeatable<mark>::part(groups)</mark> {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -1141,6 +1104,10 @@
       row-gap: 0.5rem;
     }
 
+    form-repeatable<mark>::part(content)</mark> {
+      min-inline-size: 0;
+    }
+
     form-repeatable<mark>::part(button)</mark> {
       max-inline-size: 100%;
       white-space: normal;
@@ -1149,36 +1116,35 @@
   }
 &lt;/style&gt;
 
-<mark>&lt;form-repeatable class="custom"&gt;</mark>
-  &lt;div&gt;
-    &lt;label for="task-1"&gt;Task 1&lt;/label&gt;
-    &lt;input id="task-1" type="text"
-           name="tasks[]" placeholder="Enter task"&gt;
-  &lt;/div&gt;
-<mark>&lt;/form-repeatable&gt;</mark></code></pre>
-							</micro-lighter>
-							<h4 hidden="" data-demo-tab="live">Live example</h4>
-							<div class="demo" data-demo-label="Live example">
-								<form id="styled-form">
-									<fieldset>
-										<legend>Styled Example</legend>
-										<form-repeatable class="custom">
-											<div>
-												<label for="task-1"
-													>Task 1</label
-												>
-												<input
-													id="task-1"
-													type="text"
-													name="tasks[]"
-													placeholder="Enter task"
-												/>
-											</div>
-										</form-repeatable>
-									</fieldset>
-								</form></div
-						></tabbed-interface>
-					</div>
+&lt;div class="demo"&gt;
+  <mark>&lt;form-repeatable class="custom"&gt;</mark>
+    &lt;div&gt;
+      &lt;label for="task-1"&gt;Task 1&lt;/label&gt;
+      &lt;input id="task-1" type="text"
+             name="tasks[]" placeholder="Enter task"&gt;
+    &lt;/div&gt;
+  <mark>&lt;/form-repeatable&gt;</mark>
+&lt;/div&gt;</code></pre>
+						</micro-lighter>
+						<h3 hidden="" data-demo-tab="live">Live example</h3>
+						<div class="demo" data-demo-label="Live example">
+							<form id="styled-form">
+								<fieldset>
+									<legend>Styled Example</legend>
+									<form-repeatable class="custom">
+										<div>
+											<label for="task-1">Task 1</label>
+											<input
+												id="task-1"
+												type="text"
+												name="tasks[]"
+												placeholder="Enter task"
+											/>
+										</div>
+									</form-repeatable>
+								</fieldset>
+							</form></div
+					></tabbed-interface>
 				</div>
 			</section>
 		</main>
