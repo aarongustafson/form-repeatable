@@ -23,8 +23,7 @@
 			<p class="eyebrow">Web component / esm</p>
 			<h1>&lt;form-repeatable&gt;</h1>
 			<p class="lede">
-				Import the class and register it manually. See the
-				<a href="../">README</a> for the full API.
+				Load the class from esm.sh, then choose when to register it.
 			</p>
 			<nav aria-label="Component resources">
 				<a
@@ -82,11 +81,12 @@
 			<section class="demo-section" id="contact-emails">
 				<h2>A contact’s email addresses</h2>
 				<p>
-					The class-only import does not register the element. After
-					registration, Add Another creates a labeled field and Remove
-					names the group it deletes. Without JavaScript or a
-					successful CDN load, the authored email field remains
-					usable; dynamic controls require enhancement.
+					The class-only import does not register the element. This
+					page waits for its stylesheets before registration so the
+					component can copy the field styles. Add another address,
+					then remove one: each Remove button names its email group.
+					Without JavaScript, or if the module or stylesheets fail to
+					load, the authored email field remains editable.
 				</p>
 				<div class="code-demo-pair">
 					<tabbed-interface data-demo-tabs="" presentation="linear"
@@ -100,18 +100,17 @@
 							<pre
 								aria-label="A contact’s email addresses code 1"
 								tabindex="0"
-							><code>&lt;form&gt;
-  <mark>&lt;form-repeatable&gt;</mark>
-    &lt;div&gt;
-      &lt;label for="email-1"&gt;Email 1&lt;/label&gt;
-      &lt;input id="email-1" type="email" name="emails[]" /&gt;
-    &lt;/div&gt;
-  <mark>&lt;/form-repeatable&gt;</mark>
-&lt;/form&gt;
+							><code><mark>&lt;form-repeatable&gt;</mark>
+  &lt;div&gt;
+    &lt;label for="email-1"&gt;Email 1&lt;/label&gt;
+    &lt;input id="email-1" type="email" name="emails[]" /&gt;
+  &lt;/div&gt;
+<mark>&lt;/form-repeatable&gt;</mark>
 
 &lt;script type="module"&gt;
   <mark>import { FormRepeatableElement } from 'https://esm.sh/@aarongustafson/form-repeatable@1.2.3/form-repeatable.js?bundle&amp;target=es2022';</mark>
 
+  // Register after the page stylesheets have loaded.
   <mark>if (!customElements.get('form-repeatable')) {
     customElements.define('form-repeatable', FormRepeatableElement);
   }</mark>

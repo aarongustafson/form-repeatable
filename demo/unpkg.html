@@ -13,8 +13,7 @@
 			<p class="eyebrow">Web component / unpkg</p>
 			<h1>&lt;form-repeatable&gt;</h1>
 			<p class="lede">
-				Import the guarded definition helper. See the
-				<a href="../">README</a> for the full API.
+				Load the definition helper from unpkg to register the component.
 			</p>
 			<nav aria-label="Component resources">
 				<a
@@ -73,10 +72,11 @@
 				<h2>Up to three email addresses</h2>
 				<p>
 					Importing <code>define.js</code> automatically attempts
-					registration; calling its helper again is safe. The
-					<code>max</code> attribute limits the groups, and authored
-					Add/Remove labels name the actions. Without JavaScript or a
-					successful CDN load, the original labeled field remains.
+					registration; calling its helper again is safe. Add two more
+					addresses to reach <code>max="3"</code>: Add email
+					disappears. Remove a group to bring it back. The authored
+					labels name both actions. Without JavaScript or a successful
+					CDN load, the original labeled field remains editable.
 				</p>
 				<div class="code-demo-pair">
 					<tabbed-interface data-demo-tabs="" presentation="linear"
@@ -90,17 +90,15 @@
 							<pre
 								aria-label="Up to three email addresses code 1"
 								tabindex="0"
-							><code>&lt;form&gt;
-  <mark>&lt;form-repeatable
-    max="3"
-    add-label="Add email"
-    remove-label="Remove email"&gt;</mark>
-    &lt;div&gt;
-      &lt;label for="email-1"&gt;Email 1&lt;/label&gt;
-      &lt;input id="email-1" type="email" name="emails[]" /&gt;
-    &lt;/div&gt;
-  <mark>&lt;/form-repeatable&gt;</mark>
-&lt;/form&gt;
+							><code><mark>&lt;form-repeatable
+  max="3"
+  add-label="Add email"
+  remove-label="Remove email"&gt;</mark>
+  &lt;div&gt;
+    &lt;label for="email-1"&gt;Email 1&lt;/label&gt;
+    &lt;input id="email-1" type="email" name="emails[]" /&gt;
+  &lt;/div&gt;
+<mark>&lt;/form-repeatable&gt;</mark>
 
 &lt;script type="module"&gt;
   <mark>import { defineFormRepeatable } from 'https://unpkg.com/@aarongustafson/form-repeatable@latest/define.js?module';</mark>

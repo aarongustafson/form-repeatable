@@ -16,10 +16,8 @@ form-associated custom element support and has no runtime dependencies.
 
 ## Demo
 
-[Live Demo](https://aarongustafson.github.io/form-repeatable/demo/) ([Source](./demo/index.html))
-
-**Additional Examples:**
-
+- [Live examples](https://aarongustafson.github.io/form-repeatable/demo/) ([Source](./demo/index.html))
+- [Shared wording](https://aarongustafson.github.io/form-repeatable/demo/shared-labels.html) ([Source](./demo/shared-labels.html))
 - [unpkg CDN](https://aarongustafson.github.io/form-repeatable/demo/unpkg.html) ([Source](./demo/unpkg.html))
 - [esm.sh CDN](https://aarongustafson.github.io/form-repeatable/demo/esm.html) ([Source](./demo/esm.html))
 
@@ -99,7 +97,7 @@ default action.
 
 ## Initial groups and templates
 
-### Progressive Enhancement with Pre-populated Groups
+### Start with existing values
 
 You can provide multiple initial groups that will be moved into the shadow DOM:
 
@@ -133,7 +131,7 @@ Put related fields inside one container, such as a `fieldset` with a `legend`.
 The [guest and education demos](./demo/index.html#related-fields) show inputs,
 selects, and textareas that are added and removed together.
 
-### Explicit Template with Placeholders
+### Choose defaults for new groups
 
 Instead of using the first child as a template, you can provide an explicit `<template>` element with `{n}` placeholders:
 
@@ -169,8 +167,9 @@ IDs, and label `for` values change when groups are removed and renumbered.
 Automatic numbering recognizes a complete trailing number in an `id` or
 `name`, including indexed names such as `entries[1]`. That number must match
 the authored group’s one-based position. It also recognizes a matching trailing
-number at the end of the combined eligible label/legend text. Author initial groups sequentially,
-starting at `1`; use `{n}` when numbering belongs elsewhere in a string.
+number at the end of the label/legend text, excluding text inside controls.
+Author initial groups sequentially, starting at `1`; use `{n}` when numbering
+belongs elsewhere in a string.
 Label `for` and other ID references, such as `aria-describedby`, follow numbered
 IDs within their own group, including lists that mix `{n}` with inferred IDs.
 This also includes `aria-flowto`, `popovertarget`, `commandfor`, and `itemref`.
@@ -181,8 +180,8 @@ in attributes such as `data-*` and `value`. Without a placeholder, defaults,
 URLs, classes, dates, and unrelated prose stay unchanged. Numbers can span
 multiple digits or inline nodes, as can an explicit placeholder. Inline elements
 are preserved; a number spanning nodes is written into its first text node.
-Group metadata IDs remain stable even when the displayed
-ordinal, field IDs, and names change.
+Group metadata IDs remain stable even when the displayed ordinal, field IDs,
+and names change.
 
 This replaces the earlier scan of every attribute and its last digit. If you
 relied on that behavior outside the supported automatic patterns, use explicit
@@ -194,13 +193,17 @@ group without a usable template.
 
 ## Attributes and properties
 
-| Attribute           | Type     | Default             | Description                                                                                                                                                                    |
-| ------------------- | -------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `add-label`         | `string` | `"Add Another"`     | Custom label for the "Add" button                                                                                                                                              |
-| `remove-label`      | `string` | `"Remove"`          | Custom label for the "Remove" button. The accessible name (`aria-label`) is automatically composed by combining this with the first label/legend text (e.g., "Remove Stop 1"). |
-| `remove-aria-label` | `string` | `"{label} {group}"` | Complete contextual Remove name. Requires `{label}`; optionally uses `{group}`.                                                                                                |
-| `min`               | `number` | `1`                 | Minimum number of groups (must be > 0). Remove buttons are hidden when at minimum.                                                                                             |
-| `max`               | `number` | `null`              | Maximum number of groups (optional, must be > min). Add button is hidden when at maximum.                                                                                      |
+| Attribute           | Property          | Default             | Description                                                              |
+| ------------------- | ----------------- | ------------------- | ------------------------------------------------------------------------ |
+| `add-label`         | `addLabel`        | `"Add Another"`     | Visible Add wording.                                                     |
+| `remove-label`      | `removeLabel`     | `"Remove"`          | Visible Remove wording, also included in its contextual accessible name. |
+| `remove-aria-label` | `removeAriaLabel` | `"{label} {group}"` | Complete Remove name. Requires `{label}`; optionally uses `{group}`.     |
+| `min`               | `min`             | `1`                 | Minimum group count. Remove buttons are hidden at the minimum.           |
+| `max`               | `max`             | `null`              | Maximum group count, greater than `min`. Add is hidden at the maximum.   |
+
+Each property reads and writes the matching attribute. Label getters return
+strings; `min` returns a number, and `max` returns a number or `null` (no limit).
+Shared wording can supply label values without adding instance attributes.
 
 `min` must be a positive integer; invalid values fall back to `1` with a warning.
 Author `max` using decimal digits only, with a value greater than `min`.
@@ -216,14 +219,6 @@ Limits control adding and removing, not initial content: `min="2"` doesn’t
 create a second initial group, and `max` doesn’t trim authored groups. Supply the
 starting count you need. See the [limits demo](./demo/index.html#team-members).
 
-| Property          | Reflects            |
-| ----------------- | ------------------- |
-| `addLabel`        | `add-label`         |
-| `removeLabel`     | `remove-label`      |
-| `removeAriaLabel` | `remove-aria-label` |
-| `min`             | `min`               |
-| `max`             | `max`               |
-
 Assign `null`, `undefined`, or `""` to any of these properties to remove its
 attribute. Labels fall back to the last validated shared wording or built-in
 defaults; `min` returns to `1`, and `max` returns to `null` (no limit).
@@ -233,6 +228,11 @@ getters typed as `string`, `min` as `number`, and `max` as `number | null`.
 Properties assigned before upgrade are reapplied when the component connects.
 The package includes TypeScript declarations and an `HTMLElementTagNameMap`
 entry for `form-repeatable`.
+
+### Read-only state
+
+`groupCount` returns the current number of groups. It has no matching attribute.
+Use it to display a count; use `addGroup()` and `removeGroup(id)` to change groups.
 
 ## Button vocabulary and translation
 
@@ -311,6 +311,8 @@ or changing limits.
 
 ## Form values, reset, and disabled state
 
+### Submission and validation
+
 Before upgrade, native fields participate in the form normally. After upgrade,
 the component collects named descendant `input`, `select`, and `textarea`
 values into `FormData` through
@@ -327,6 +329,8 @@ values into `FormData` through
   parent form. Handle validation in your application and on the server;
   `required` inside the shadow root doesn’t block parent-form submission.
 
+### Reset
+
 Native form reset resets text inputs and textareas to `defaultValue`, and
 checkboxes/radios to `defaultChecked`. Selects restore their authored
 `selected` defaults, including multiple selections. A single-select dropdown
@@ -335,11 +339,9 @@ without a default can remain unselected. The current group count stays the
 same, and removed groups aren’t restored. File inputs with the usual empty
 default value clear their selection.
 
-Reset uses a temporary hidden form in the shadow root for each original form
-owner to run the browser’s own reset algorithm, including clearing internal
-dirty flags. This keeps same-named radio groups with different owners separate.
-It briefly associates the fields with that form, then restores their authored
-`form` attributes and removes the helper. It doesn’t move or replace the fields.
+Reset uses the browser’s native reset behavior, including clearing internal
+dirty flags. It preserves field nodes, authored `form` attributes, and separate
+form owners, so same-named radio groups with different owners stay separate.
 
 Reset refreshes the form data immediately and again after the native reset
 action. That later refresh reads current values, so it doesn’t undo newer
@@ -347,12 +349,16 @@ edits; disconnecting cancels it. Canceling the form’s `reset` event leaves
 fields and cached values unchanged. A multiple select still contributes only
 its `.value`, as described above.
 
+### Disabled fieldsets
+
 A disabled containing `fieldset` triggers the form-disabled callback, which
 disables fields and buttons, including controls initialized or rebuilt while
 the fieldset is disabled. Re-enabling restores their previous disabled flags
 and refreshes the form data, leaving individually disabled fields omitted.
 The component saves each flag when it disables that control; make individual
 disabled-flag changes while the containing fieldset is enabled.
+
+### Disconnect and reconnect
 
 On disconnect, the component removes its shadow-root click, input, and change
 listeners. It doesn’t restore fields to the light DOM. Reconnection preserves
@@ -366,9 +372,6 @@ Removing a focused component from the document can lose native focus.
 Reconnection doesn’t restore that focus or take it away from another control.
 
 ## Methods
-
-Use `groupCount` to read the current number of groups. It is read-only and has no
-matching attribute.
 
 ### `addGroup()`
 
@@ -435,7 +438,7 @@ metadata as read-only and infers both event detail types.
 Creating a group from a template-only component also fires the added
 event during initialization. Listen before registration if you need that event.
 
-### Example Event Handling
+### Listen for group changes
 
 ```javascript
 const repeatable = document.querySelector('form-repeatable');
@@ -466,14 +469,13 @@ The component exposes CSS parts that allow you to style internal shadow DOM elem
 | `add-button`     | The "Add Another" button                                                  |
 | `remove-button`  | The "Remove" buttons                                                      |
 
-### Example Styling
+### Style the controls
 
 The demos place Remove below the fields when the live example is narrow,
 even when it sits beside a code panel in a wide window. Their
 `demo/styles.css` uses a container query on `.demo` for that layout.
 
 ```css
-/* Style all buttons */
 form-repeatable::part(button) {
   padding: 0.5rem 1rem;
   font-weight: bold;
@@ -482,7 +484,6 @@ form-repeatable::part(button) {
   cursor: pointer;
 }
 
-/* Style the add button specifically */
 form-repeatable::part(add-button) {
   background: #17652e;
   color: #fff;
@@ -492,7 +493,6 @@ form-repeatable::part(add-button):hover {
   background: #114b22;
 }
 
-/* Style the remove button specifically */
 form-repeatable::part(remove-button) {
   background: #982b39;
   color: #fff;
@@ -502,7 +502,6 @@ form-repeatable::part(remove-button):hover {
   background: #761f2c;
 }
 
-/* Style each group */
 form-repeatable::part(group) {
   padding: 1rem;
   background: Canvas;
@@ -511,23 +510,17 @@ form-repeatable::part(group) {
   margin-bottom: 0.5rem;
 }
 
-/* Customize the grid layout */
 form-repeatable::part(groups) {
-  grid-template-columns: 1fr auto; /* Adjust column sizes */
+  grid-template-columns: 1fr auto;
   gap: 1rem;
 }
 ```
 
 ### Default layout and colors
 
-The component uses a **CSS Grid layout** by default:
-
-- **Two columns**: `minmax(min-content, 2fr)` for content, `minmax(min-content, 1fr)` for controls
-- **Subgrid**: Each group uses `subgrid` to align with the parent grid
-- **Column 1**: Group content (fields, labels, etc.)
-- **Column 2**: Remove buttons (aligned to the right)
-- **Below groups**: Add button appears after all groups
-- **Global styles**: Page stylesheets are automatically adopted into the shadow DOM
+The default grid has two columns: `minmax(min-content, 2fr)` for fields and
+`minmax(min-content, 1fr)` for Remove controls. Each group uses `subgrid` to
+align those columns; Add appears after the groups.
 
 The component does not inject a color palette. Without authored overrides,
 fields and buttons use their browser defaults. Adopted page styles and
@@ -539,8 +532,6 @@ color is supplementary.
 Keep the native focus indicator unless you provide an equally visible
 replacement. Do not fade focused or hovered controls with opacity, and leave
 automatic forced-color adjustment enabled.
-
-You can override the grid layout using `::part(groups)` as shown above.
 
 The demos stack fields and Remove controls when the live panel is below 600px
 so text fields retain usable width. The content column can shrink below a
@@ -575,13 +566,11 @@ This is authored demo CSS, not a change to the component’s grid:
 }
 ```
 
-### Advanced Styling
+### Page stylesheets
 
-The component uses Shadow DOM with adopted stylesheets. You can style it using:
-
-1. **CSS parts** (shown above) - style internal shadow DOM elements
-2. **Global stylesheets** - automatically adopted into shadow DOM, so page styles apply
-3. **Host element** - style the component container itself
+Use ordinary CSS to style the host element and `::part()` to reach its exposed
+controls. The component also copies accessible page stylesheets into its shadow
+root, so rules for labels, fields, and buttons can apply there.
 
 The stylesheet snapshot is cached when the first instance is constructed.
 The class-only CDN demo waits for its authored stylesheets before registration
@@ -680,13 +669,13 @@ npm run lint
 # Format code
 npm run format
 
-# View demo
-open demo/index.html
+# Serve the demo at http://127.0.0.1:4179/demo/index.html
+node scripts/serve.js
 ```
 
 The browser suite uses Chromium, Firefox, and WebKit. It checks generated
-controls, adopted styles, native FormData, fallback fields, and the study’s
-19 distinct palettes. Palette substitution and forced-color emulation do not
+controls, adopted styles, native FormData, fallback fields, and contrast across
+19 palettes. Palette substitution and forced-color emulation do not
 replace testing real user color settings, zoom, keyboard operation, and
 assistive technology.
 

@@ -230,6 +230,59 @@ for (const example of ['live', 'copyable', 'README']) {
 	});
 }
 
+test('copyable styling stacks controls in a narrow panel on a wide viewport', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1400, height: 900 });
+	await demo(page);
+	const snippet = await page
+		.locator('#styled-buttons pre code')
+		.textContent();
+	const css = snippet.match(/<style>([\s\S]*?)<\/style>/)[1];
+	await page.route('**/test/copyable-layout', (route) =>
+		route.fulfill({
+			contentType: 'text/html',
+			body: `<!doctype html><html lang="en"><title>Copied styling</title>
+				<style>
+					.demo { inline-size: 360px; }
+					input { inline-size: 100%; box-sizing: border-box; }
+					${css}
+				</style>
+				<script type="module" src="/define.js"></script>
+				<div class="demo"><form-repeatable class="custom">
+					<div><label for="copied-1">Task 1</label>
+					<input id="copied-1" name="tasks[]" size="80"></div>
+				</form-repeatable></div></html>`,
+		}),
+	);
+	await page.goto('/test/copyable-layout');
+	const host = page.locator('form-repeatable');
+	await host
+		.getByRole('button', { name: 'Add Another', exact: true })
+		.click();
+	await expect
+		.poll(() =>
+			host.evaluate((element) => {
+				const panel = element.closest('.demo').getBoundingClientRect();
+				const group =
+					element.shadowRoot.querySelector('[part="group"]');
+				const input = group
+					.querySelector('input')
+					.getBoundingClientRect();
+				const remove = group
+					.querySelector('button')
+					.getBoundingClientRect();
+				return (
+					input.width >= 120 &&
+					input.right <= panel.right &&
+					remove.top >= input.bottom &&
+					remove.right <= panel.right
+				);
+			}),
+		)
+		.toBe(true);
+});
+
 test('all 19 palettes preserve page, adopted styles, controls and status contrast', async ({
 	page,
 }) => {
