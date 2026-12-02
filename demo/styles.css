@@ -44,6 +44,10 @@ form-repeatable::part(button):hover {
 		row-gap: 0.5rem;
 	}
 
+	form-repeatable::part(content) {
+		min-inline-size: 0;
+	}
+
 	form-repeatable::part(button) {
 		max-inline-size: 100%;
 		white-space: normal;

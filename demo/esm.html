@@ -135,6 +135,29 @@
 		<script type="module">
 			import { FormRepeatableElement } from 'https://esm.sh/@aarongustafson/form-repeatable@1.2.3/form-repeatable.js?bundle&target=es2022';
 
+			await Promise.all(
+				Array.from(
+					document.querySelectorAll('link[rel="stylesheet"]'),
+					(link) =>
+						link.sheet ||
+						new Promise((resolve, reject) => {
+							link.addEventListener('load', resolve, {
+								once: true,
+							});
+							link.addEventListener(
+								'error',
+								() =>
+									reject(
+										new Error(
+											`Demo stylesheet could not load: ${link.href}`,
+										),
+									),
+								{ once: true },
+							);
+						}),
+				),
+			);
+
 			if (!customElements.get('form-repeatable')) {
 				customElements.define('form-repeatable', FormRepeatableElement);
 			}

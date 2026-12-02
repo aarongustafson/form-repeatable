@@ -631,21 +631,56 @@ test('email groups reflow within a narrow live panel on a wide viewport', async 
 	await host
 		.getByRole('button', { name: 'Add Another', exact: true })
 		.click();
-	await host.getByRole('textbox').evaluateAll((fields) => {
-		for (const field of fields) field.setAttribute('size', '40');
-	});
-	const panel = await page.locator('.demo').boundingBox();
-	for (const group of await host.locator('[part="group"]').all()) {
-		const field = await group.getByRole('textbox').boundingBox();
-		const remove = await group.getByRole('button').boundingBox();
-		expect(field.width).toBeGreaterThanOrEqual(120);
-		expect(field.x + field.width).toBeLessThanOrEqual(
-			panel.x + panel.width,
-		);
-		expect(remove.y).toBeGreaterThanOrEqual(field.y + field.height);
-		expect(remove.x + remove.width).toBeLessThanOrEqual(
-			panel.x + panel.width,
-		);
+	for (const size of ['40', '80']) {
+		await host.getByRole('textbox').evaluateAll((fields, size) => {
+			for (const field of fields) field.setAttribute('size', size);
+		}, size);
+		await expect
+			.poll(
+				() =>
+					host.evaluate((element) => {
+						const panel = element
+							.closest('.demo')
+							.getBoundingClientRect();
+						return Array.from(
+							element.shadowRoot.querySelectorAll(
+								'[part="group"]',
+							),
+							(group) => {
+								const field = group
+									.querySelector('input')
+									.getBoundingClientRect();
+								const remove = group
+									.querySelector('button')
+									.getBoundingClientRect();
+								return {
+									usableWidth: field.width >= 120,
+									fieldWithinPanel:
+										field.right <= panel.right,
+									removeBelowField:
+										remove.top >= field.bottom,
+									removeWithinPanel:
+										remove.right <= panel.right,
+								};
+							},
+						);
+					}),
+				{ message: `Both email groups reflow at size=${size}` },
+			)
+			.toEqual([
+				{
+					usableWidth: true,
+					fieldWithinPanel: true,
+					removeBelowField: true,
+					removeWithinPanel: true,
+				},
+				{
+					usableWidth: true,
+					fieldWithinPanel: true,
+					removeBelowField: true,
+					removeWithinPanel: true,
+				},
+			]);
 	}
 });
 

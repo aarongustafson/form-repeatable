@@ -522,11 +522,17 @@ automatic forced-color adjustment enabled.
 
 You can override the grid layout using `::part(groups)` as shown above.
 
-The demos stack fields and Remove controls below 600px so text fields retain
-usable width. This is authored demo CSS, not a change to the component’s grid:
+The demos stack fields and Remove controls when the live panel is below 600px
+so text fields retain usable width. The content column can shrink below a
+field’s intrinsic width, including fields with a large `size` attribute.
+This is authored demo CSS, not a change to the component’s grid:
 
 ```css
-@media (max-width: 600px) {
+.demo {
+  container-type: inline-size;
+}
+
+@container (max-width: 600px) {
   form-repeatable::part(groups) {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -535,6 +541,10 @@ usable width. This is authored demo CSS, not a change to the component’s grid:
     grid-column: 1 / -1;
     grid-template-columns: minmax(0, 1fr);
     row-gap: 0.5rem;
+  }
+
+  form-repeatable::part(content) {
+    min-inline-size: 0;
   }
 
   form-repeatable::part(button) {
@@ -554,6 +564,8 @@ The component uses Shadow DOM with adopted stylesheets. You can style it using:
 3. **Host element** - style the component container itself
 
 The stylesheet snapshot is cached when the first instance is constructed.
+The class-only CDN demo waits for its authored stylesheets before registration
+so that snapshot includes the field styles.
 Inaccessible cross-origin sheets are skipped with a debug message. Later page
 stylesheet changes are not automatically copied into existing instances.
 `FormRepeatableElement.resetGlobalStyles()` clears the snapshot for future
