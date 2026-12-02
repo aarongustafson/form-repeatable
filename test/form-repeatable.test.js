@@ -95,6 +95,23 @@ describe('FormRepeatableElement', () => {
 	});
 
 	describe('Template extraction', () => {
+		it.each(['aria-flowto', 'popovertarget', 'commandfor', 'itemref'])(
+			'preserves in-group associations for %s through addition and removal',
+			(reference) => {
+				const element = document.createElement('form-repeatable');
+				element.innerHTML = `<div ${reference}="hint-1">
+					<input name="entries[]"><p id="hint-1">Hint</p>
+				</div>`;
+				document.body.append(element);
+				const added = element.addGroup();
+				expect(added.element.getAttribute(reference)).toBe('hint-2');
+				element.removeGroup(1);
+				expect(added.element.getAttribute(reference)).toBe('hint-1');
+				expect(added.element.querySelector('p').id).toBe('hint-1');
+				element.remove();
+			},
+		);
+
 		it('renumbers mixed explicit and inferred in-group ID reference tokens', () => {
 			const element = document.createElement('form-repeatable');
 			element.innerHTML = `<div>

@@ -173,6 +173,7 @@ number at the end of the combined eligible label/legend text. Author initial gro
 starting at `1`; use `{n}` when numbering belongs elsewhere in a string.
 Label `for` and other ID references, such as `aria-describedby`, follow numbered
 IDs within their own group, including lists that mix `{n}` with inferred IDs.
+This also includes `aria-flowto`, `popovertarget`, `commandfor`, and `itemref`.
 References outside the group stay unchanged.
 
 Explicit `{n}` patterns are retained through additions and removals, including

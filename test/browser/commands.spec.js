@@ -1,5 +1,59 @@
 import { test, expect } from '@playwright/test';
 
+test('renumbered in-group references preserve native popover controls and related ID associations', async ({
+	page,
+}) => {
+	await page.route('**/test/target-references', (route) =>
+		route.fulfill({
+			contentType: 'text/html',
+			body: `<!doctype html><html lang="en"><title>Target references</title>
+				<script type="module" src="/define.js"></script>
+				<p id="external-9">External reference</p>
+				<form-repeatable><div itemscope itemref="details-1 external-9">
+					<label for="entry-1">Entry 1</label>
+					<input id="entry-1" name="entries[]" aria-flowto="details-1">
+					<button type="button" popovertarget="details-1">Open details</button>
+					<button type="button" commandfor="details-1" command="show-popover">Command</button>
+					<div id="details-1" popover><p itemprop="description">Details</p></div>
+				</div></form-repeatable></html>`,
+		}),
+	);
+	await page.goto('/test/target-references');
+	const host = page.locator('form-repeatable');
+	await expect(
+		host.getByRole('button', { name: 'Add Another', exact: true }),
+	).toBeVisible();
+	await host.evaluate((element) => element.addGroup());
+	const group = host.locator('[part="group"][data-group-id="2"]');
+	for (const number of [2, 1]) {
+		await expect(group.locator('input')).toHaveAttribute(
+			'aria-flowto',
+			`details-${number}`,
+		);
+		await expect(group.locator('[itemscope]')).toHaveAttribute(
+			'itemref',
+			`details-${number} external-9`,
+		);
+		await expect(
+			group.getByRole('button', { name: 'Command', exact: true }),
+		).toHaveAttribute('commandfor', `details-${number}`);
+		const open = group.getByRole('button', {
+			name: 'Open details',
+			exact: true,
+		});
+		await expect(open).toHaveAttribute(
+			'popovertarget',
+			`details-${number}`,
+		);
+		await open.click();
+		const panel = group.locator(`[id="details-${number}"]`);
+		await expect(panel).toBeVisible();
+		await panel.evaluate((element) => element.hidePopover());
+		if (number === 2)
+			await host.evaluate((element) => element.removeGroup(1));
+	}
+});
+
 for (const explicit of [true, false]) {
 	test(`${explicit ? 'explicit' : 'inferred'} full group numbers preserve identifiers, native references and unrelated defaults past ten groups`, async ({
 		page,
