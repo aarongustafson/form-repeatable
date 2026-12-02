@@ -610,7 +610,7 @@ export class FormRepeatableElement extends HTMLElement {
 		for (const node of elements) {
 			for (const attr of node.attributes) {
 				let template = attr.value.includes('{n}') ? attr.value : null;
-				if (!template && mode !== 'fill') {
+				if (mode !== 'fill') {
 					if (attr.name === 'id' || attr.name === 'name') {
 						template = numberTemplate(
 							attr.value,

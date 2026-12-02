@@ -95,6 +95,27 @@ describe('FormRepeatableElement', () => {
 	});
 
 	describe('Template extraction', () => {
+		it('renumbers mixed explicit and inferred in-group ID reference tokens', () => {
+			const element = document.createElement('form-repeatable');
+			element.innerHTML = `<div>
+				<label for="entry-1">Entry 1</label>
+				<input id="entry-1" name="entries[]" aria-describedby="explicit-{n} hint-1 external-9">
+				<p id="hint-1">Hint</p><p id="explicit-{n}">Explicit hint</p>
+			</div>`;
+			document.body.append(element);
+			const added = element.addGroup();
+			const input = added.element.querySelector('input');
+			expect(input.getAttribute('aria-describedby')).toBe(
+				'explicit-2 hint-2 external-9',
+			);
+			element.removeGroup(1);
+			expect(input.getAttribute('aria-describedby')).toBe(
+				'explicit-1 hint-1 external-9',
+			);
+			expect(added.element.querySelector('p').id).toBe('hint-1');
+			element.remove();
+		});
+
 		it('numbers complete group ordinals while preserving unrelated digits and defaults', () => {
 			const element = document.createElement('form-repeatable');
 			element.innerHTML = `<div class="layout-2026" data-url="/v2/2026">

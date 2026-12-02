@@ -172,7 +172,8 @@ the authored group’s one-based position. It also recognizes a matching trailin
 number at the end of the combined eligible label/legend text. Author initial groups sequentially,
 starting at `1`; use `{n}` when numbering belongs elsewhere in a string.
 Label `for` and other ID references, such as `aria-describedby`, follow numbered
-IDs within their own group. References outside the group stay unchanged.
+IDs within their own group, including lists that mix `{n}` with inferred IDs.
+References outside the group stay unchanged.
 
 Explicit `{n}` patterns are retained through additions and removals, including
 in attributes such as `data-*` and `value`. Without a placeholder, defaults,

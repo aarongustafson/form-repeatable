@@ -9,8 +9,9 @@ for (const explicit of [true, false]) {
 			return `<div class="layout-2026" data-url="/v2/2026">
 			<label for="entry-${number}"><strong>Entry ${text.slice(0, -1)}</strong><em>${text.slice(-1)}</em></label>
 			<input id="entry-${number}" name="entries[${number}]" value="555-0100"
-				aria-describedby="hint-${number} external-9">
+				aria-describedby="explicit-{n} hint-${number} external-9">
 			<p id="hint-${number}">Guidance for 2026</p>
+			<p id="explicit-{n}">Additional guidance</p>
 		</div>`;
 		};
 		await page.route('**/test/numbering', (route) =>
@@ -87,9 +88,11 @@ for (const explicit of [true, false]) {
 				referencesMatch: fields.every(
 					(field, index) =>
 						field.getAttribute('aria-describedby') ===
-							`hint-${index + 1} external-9` &&
+							`explicit-${index + 1} hint-${index + 1} external-9` &&
 						field.closest('.content').querySelector('p').id ===
-							`hint-${index + 1}`,
+							`hint-${index + 1}` &&
+						field.closest('.content').querySelectorAll('p')[1]
+							.id === `explicit-${index + 1}`,
 				),
 				unchanged: fields.every(
 					(field) =>
