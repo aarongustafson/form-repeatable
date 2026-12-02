@@ -565,7 +565,9 @@ The component uses Shadow DOM with adopted stylesheets. You can style it using:
 
 The stylesheet snapshot is cached when the first instance is constructed.
 The class-only CDN demo waits for its authored stylesheets before registration
-so that snapshot includes the field styles.
+so that snapshot includes the field styles. A stylesheet failure is reported
+and leaves the authored fields unenhanced, even if it happens before the CDN
+import finishes.
 Inaccessible cross-origin sheets are skipped with a debug message. Later page
 stylesheet changes are not automatically copied into existing instances.
 `FormRepeatableElement.resetGlobalStyles()` clears the snapshot for future

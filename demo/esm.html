@@ -4,6 +4,16 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>form-repeatable via esm.sh</title>
+		<script>
+			const demoStyleResults = new WeakMap();
+			const recordDemoStyle = (event) => {
+				if (event.target instanceof HTMLLinkElement) {
+					demoStyleResults.set(event.target, event.type);
+				}
+			};
+			document.addEventListener('load', recordDemoStyle, true);
+			document.addEventListener('error', recordDemoStyle, true);
+		</script>
 		<link rel="stylesheet" href="./demo-shell.css" />
 		<link rel="stylesheet" href="./styles.css" />
 	</head>
@@ -135,28 +145,36 @@
 		<script type="module">
 			import { FormRepeatableElement } from 'https://esm.sh/@aarongustafson/form-repeatable@1.2.3/form-repeatable.js?bundle&target=es2022';
 
-			await Promise.all(
-				Array.from(
-					document.querySelectorAll('link[rel="stylesheet"]'),
-					(link) =>
-						link.sheet ||
-						new Promise((resolve, reject) => {
-							link.addEventListener('load', resolve, {
-								once: true,
-							});
-							link.addEventListener(
-								'error',
-								() =>
-									reject(
-										new Error(
-											`Demo stylesheet could not load: ${link.href}`,
-										),
-									),
-								{ once: true },
-							);
-						}),
-				),
+			const styles = Array.from(
+				document.querySelectorAll('link[rel="stylesheet"]'),
 			);
+			try {
+				const results = await Promise.all(
+					styles.map(
+						(link) =>
+							demoStyleResults.get(link) ||
+							(link.sheet ? 'load' : null) ||
+							new Promise((resolve) => {
+								const complete = (event) => {
+									link.removeEventListener('load', complete);
+									link.removeEventListener('error', complete);
+									resolve(event.type);
+								};
+								link.addEventListener('load', complete);
+								link.addEventListener('error', complete);
+							}),
+					),
+				);
+				const failed = results.indexOf('error');
+				if (failed !== -1) {
+					throw new Error(
+						`Demo stylesheet could not load: ${styles[failed].href}`,
+					);
+				}
+			} finally {
+				document.removeEventListener('load', recordDemoStyle, true);
+				document.removeEventListener('error', recordDemoStyle, true);
+			}
 
 			if (!customElements.get('form-repeatable')) {
 				customElements.define('form-repeatable', FormRepeatableElement);

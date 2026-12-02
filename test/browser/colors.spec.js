@@ -622,6 +622,53 @@ test('narrow custom groups give fields usable width and place Remove below them'
 	}
 });
 
+test('an early stylesheet failure is reported after a delayed CDN import without enhancing the fallback fields', async ({
+	page,
+}) => {
+	const errors = [];
+	page.on('pageerror', (error) => errors.push(error.message));
+	let releaseImport;
+	const importReady = new Promise((resolve) => {
+		releaseImport = resolve;
+	});
+	let stylesheetFailed;
+	const failureReady = new Promise((resolve) => {
+		stylesheetFailed = resolve;
+	});
+	await page.route('https://esm.sh/**', async (route) => {
+		await importReady;
+		await route.fulfill({ contentType: 'text/javascript', body: source });
+	});
+	await page.route('**/demo/demo-shell.css', (route) => route.abort());
+	await page.exposeFunction('stylesheetFailed', stylesheetFailed);
+	await page.addInitScript(() => {
+		document.addEventListener(
+			'error',
+			(event) => {
+				if (event.target instanceof HTMLLinkElement) {
+					window.stylesheetFailed();
+				}
+			},
+			true,
+		);
+	});
+	const navigation = page.goto('/demo/esm.html');
+	await failureReady;
+	releaseImport();
+	await navigation;
+	await expect
+		.poll(() => errors)
+		.toContain(
+			'Demo stylesheet could not load: http://127.0.0.1:4179/demo/demo-shell.css',
+		);
+	await expect(page.locator('#email-1')).toBeVisible();
+	await page.locator('#email-1').fill('fallback@example.com');
+	await expect(page.locator('#email-1')).toHaveValue('fallback@example.com');
+	expect(
+		await page.evaluate(() => customElements.get('form-repeatable')),
+	).toBeUndefined();
+});
+
 test('email groups reflow within a narrow live panel on a wide viewport', async ({
 	page,
 }) => {
