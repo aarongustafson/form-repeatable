@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
 		(route) => route.abort(),
 	);
 	await page.route(
-		'https://cdn.jsdelivr.net/npm/@aarongustafson/tabbed-interface@3.1.0/**',
+		'https://cdn.jsdelivr.net/npm/@aarongustafson/tabbed-interface@3.2.0/**',
 		async (route) => {
 			const name = new URL(route.request().url()).pathname
 				.split('/')
