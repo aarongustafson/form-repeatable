@@ -1,5 +1,53 @@
 import { test, expect } from '@playwright/test';
 
+test('renumbering retains label associations when equivalent attribute nodes are replaced', async ({
+	page,
+}) => {
+	await page.route('**/test/attribute-numbering', (route) =>
+		route.fulfill({
+			contentType: 'text/html',
+			body: `<!doctype html><html lang="en"><title>Attribute numbering</title>
+				<script type="module" src="/define.js"></script>
+				<form-repeatable><div>
+					<label for="entry-1">Entry 1</label>
+					<input id="entry-1" name="entries[1]">
+				</div></form-repeatable></html>`,
+		}),
+	);
+	await page.goto('/test/attribute-numbering');
+	const host = page.locator('form-repeatable');
+	await expect(
+		host.getByRole('button', { name: 'Add Another' }),
+	).toBeVisible();
+	await host.evaluate((element) => {
+		element.addGroup();
+		element.addGroup();
+		for (const node of element.shadowRoot.querySelectorAll(
+			'input, label',
+		)) {
+			for (const attribute of Array.from(node.attributes)) {
+				node.setAttributeNode(attribute.cloneNode());
+			}
+		}
+		element.removeGroup(1);
+	});
+	await expect(
+		host.getByRole('textbox', { name: 'Entry 1', exact: true }),
+	).toHaveAttribute('id', 'entry-1');
+	await expect(
+		host.getByRole('textbox', { name: 'Entry 2', exact: true }),
+	).toHaveAttribute('id', 'entry-2');
+	await expect(host.locator('input')).toHaveCount(2);
+	await expect(host.locator('input').nth(0)).toHaveAttribute(
+		'name',
+		'entries[1]',
+	);
+	await expect(host.locator('input').nth(1)).toHaveAttribute(
+		'name',
+		'entries[2]',
+	);
+});
+
 test('renumbered in-group references preserve native popover controls and related ID associations', async ({
 	page,
 }) => {

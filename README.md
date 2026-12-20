@@ -185,8 +185,9 @@ and names change.
 
 This replaces the earlier scan of every attribute and its last digit. If you
 relied on that behavior outside the supported automatic patterns, use explicit
-placeholders. Later authored changes to a tracked attribute or text node stop
-automatic updates to that value; newly inserted nodes are not inferred.
+placeholders. Later authored value changes to a tracked attribute or text node
+stop automatic updates to that value; replacing an attribute node without
+changing its value retains numbering. Newly inserted nodes are not inferred.
 
 An empty template or missing initial group logs an error; Add cannot create a
 group without a usable template.

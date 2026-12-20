@@ -206,6 +206,7 @@ export class FormRepeatableElement extends HTMLElement {
 		this._disabledStates = new WeakMap();
 		this._resetTimer = null;
 		this._numbering = new WeakMap();
+		this._attributeNumbering = new WeakMap();
 		this._listenersInitialized = false;
 		this._handleShadowClick = this._handleShadowClick.bind(this);
 		this._handleFormInteraction = this._handleFormInteraction.bind(this);
@@ -654,18 +655,33 @@ export class FormRepeatableElement extends HTMLElement {
 		const value =
 			mode === 'template' ? template : template.replace(/{n}/g, number);
 		if (mode !== 'template') {
-			this._numbering.set(node, { template, value });
+			if (node.nodeType === Node.ATTRIBUTE_NODE) {
+				let bindings = this._attributeNumbering.get(node.ownerElement);
+				if (!bindings) {
+					bindings = new Map();
+					this._attributeNumbering.set(node.ownerElement, bindings);
+				}
+				bindings.set(node.name, { template, value });
+			} else {
+				this._numbering.set(node, { template, value });
+			}
 		}
 		if (node[property] !== value) node[property] = value;
 	}
 
 	_updateNumber(node, number) {
-		const binding = this._numbering.get(node);
+		// Attribute wrappers can change identity while their element remains.
+		const attribute = node.nodeType === Node.ATTRIBUTE_NODE;
+		const bindings = attribute
+			? this._attributeNumbering.get(node.ownerElement)
+			: this._numbering;
+		const key = attribute ? node.name : node;
+		const binding = bindings?.get(key);
 		if (!binding) return;
 		const property =
 			node.nodeType === Node.ATTRIBUTE_NODE ? 'value' : 'data';
 		if (node[property] !== binding.value) {
-			this._numbering.delete(node);
+			bindings.delete(key);
 			return;
 		}
 		this._bindNumber(node, binding.template, number, 'fill');
