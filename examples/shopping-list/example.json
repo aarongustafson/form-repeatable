@@ -1,0 +1,12 @@
+{
+	"id": "shopping-list",
+	"title": "Shopping List",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": { "code": "Shopping List code 6", "live": "Live example" },
+	"live": { "html": "example.html" },
+	"sources": [
+		{ "file": "example.html", "language": "html", "include": ["L4-L14"] }
+	]
+}

@@ -1,20 +1,24 @@
 <!doctype html>
 <html lang="en">
 	<head>
-		<meta charset="utf-8" />
+		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>form-repeatable via unpkg</title>
 		<link rel="stylesheet" href="./demo-shell.css" />
 		<link rel="stylesheet" href="./styles.css" />
 	</head>
-	<body data-demo-page="full" data-syntax-theme="github">
+	<body
+		data-demo-page="full"
+		data-syntax-theme="github"
+		data-repeatable-showcase
+	>
 		<a class="skip-link" href="#main">Skip to examples</a>
 		<header>
 			<p class="eyebrow">Web component / unpkg</p>
 			<h1>&lt;form-repeatable&gt;</h1>
-			<p class="lede">
+			<div class="lede">
 				Load the definition helper from unpkg to register the component.
-			</p>
+			</div>
 			<nav aria-label="Component resources">
 				<a
 					href="https://github.com/aarongustafson/form-repeatable/blob/main/README.md"
@@ -25,11 +29,14 @@
 				>
 				<a href="./index.html">All examples</a>
 				<a href="./esm.html">esm.sh example</a>
+				<a href="./shared-labels.html"
+					>Shared wording for form-repeatable</a
+				>
 			</nav>
 			<div
 				id="demo-tabs-controls"
 				class="demo-tabs-controls"
-				hidden=""
+				hidden
 				data-code-label="Code"
 				data-live-label="Live example"
 				data-on-label="On"
@@ -41,7 +48,7 @@
 					aria-label="Use tabs for examples"
 				>
 					Use tabs for examples
-					<span data-tabs-state="" aria-hidden="true">Off</span>
+					<span data-tabs-state aria-hidden="true">Off</span>
 				</button>
 				<p>
 					Your choice is saved for other component demos on this site
@@ -52,7 +59,7 @@
 				id="demo-tabs-status"
 				class="enhancement-status"
 				role="status"
-				hidden=""
+				hidden
 				data-load-failure-message="Demo tabs could not load. Code and live examples remain available together."
 				data-preference-failure-message="Your browser could not save or read the tabs preference. Your choice still applies on this page."
 			></p>
@@ -62,10 +69,10 @@
 				id="microlighter-status"
 				class="enhancement-status"
 				role="status"
+				hidden
 				data-loading-message="Loading optional code highlighting and Copy controls."
 				data-failure-message="MicroLighter could not load. Code remains readable and selectable; the component loads independently."
 				data-theme-failure-message="Code highlighting and Copy controls are available, but the syntax theme could not load. The component loads independently."
-				hidden=""
 			></p>
 
 			<section class="demo-section" id="limited-emails">
@@ -78,9 +85,10 @@
 					labels name both actions. Without JavaScript or a successful
 					CDN load, the original labeled field remains editable.
 				</p>
+
 				<div class="code-demo-pair">
-					<tabbed-interface data-demo-tabs="" presentation="linear"
-						><h3 hidden="" data-demo-tab="code">Code</h3>
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
 						<micro-lighter
 							class="code-panel"
 							language="html"
@@ -88,25 +96,23 @@
 							data-label="HTML"
 						>
 							<pre
-								aria-label="Up to three email addresses code 1"
 								tabindex="0"
-							><code><mark>&lt;form-repeatable
-  max="3"
-  add-label="Add email"
-  remove-label="Remove email"&gt;</mark>
+								aria-label="Up to three email addresses code 1"
+								data-language="html"
+							><code><mark>&lt;script type=&quot;module&quot;&gt;
+  import { defineFormRepeatable } from 'https://unpkg.com/@aarongustafson/form-repeatable@latest/define.js?module';
+
+  defineFormRepeatable();
+&lt;/script&gt;</mark>
+
+<mark>&lt;form-repeatable max=&quot;3&quot; add-label=&quot;Add email&quot; remove-label=&quot;Remove email&quot;&gt;</mark>
   &lt;div&gt;
-    &lt;label for="email-1"&gt;Email 1&lt;/label&gt;
-    &lt;input id="email-1" type="email" name="emails[]" /&gt;
+    &lt;label for=&quot;email-1&quot;&gt;Email 1&lt;/label&gt;
+    &lt;input id=&quot;email-1&quot; type=&quot;email&quot; name=&quot;emails[]&quot; /&gt;
   &lt;/div&gt;
-<mark>&lt;/form-repeatable&gt;</mark>
-
-&lt;script type="module"&gt;
-  <mark>import { defineFormRepeatable } from 'https://unpkg.com/@aarongustafson/form-repeatable@latest/define.js?module';</mark>
-
-  <mark>defineFormRepeatable();</mark>
-&lt;/script&gt;</code></pre>
+<mark>&lt;/form-repeatable&gt;</mark></code></pre>
 						</micro-lighter>
-						<h3 hidden="" data-demo-tab="live">Live example</h3>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
 						<div class="demo" data-demo-label="Live example">
 							<form>
 								<form-repeatable
@@ -123,8 +129,9 @@
 										/>
 									</div>
 								</form-repeatable>
-							</form></div
-					></tabbed-interface>
+							</form>
+						</div>
+					</tabbed-interface>
 				</div>
 			</section>
 		</main>
@@ -134,12 +141,12 @@
 				<a href="https://github.com/aarongustafson">Aaron Gustafson</a>.
 			</p>
 		</footer>
-
 		<script type="module">
 			import { defineFormRepeatable } from 'https://unpkg.com/@aarongustafson/form-repeatable@latest/define.js?module';
 
 			defineFormRepeatable();
 		</script>
+
 		<script type="module" src="./code-examples.js"></script>
 	</body>
 </html>

@@ -1,0 +1,49 @@
+<form>
+	<fieldset>
+		<legend>Contacts</legend>
+		<form-repeatable id="shared-contacts" max="3">
+			<div>
+				<label for="contact-1">Contact 1</label
+				><input id="contact-1" name="contacts[]" />
+			</div>
+		</form-repeatable>
+	</fieldset>
+</form>
+<form>
+	<fieldset>
+		<legend>Invitées</legend>
+		<form-repeatable
+			id="shared-guests"
+			max="3"
+			add-label="Ajouter une invitée"
+		>
+			<div>
+				<label for="invitee-1">Invitée 1</label
+				><input id="invitee-1" name="invitees[]" />
+			</div>
+		</form-repeatable>
+	</fieldset>
+</form>
+<label for="shared-label-style">Style des libellés</label>
+<select
+	id="shared-label-style"
+	data-remove-label="Retirer"
+	data-remove-aria-label="{group} : {label}"
+>
+	<option value="full" data-add-label="Ajouter une entrée">
+		Libellés complets
+	</option>
+	<option value="short" data-add-label="Ajouter">Libellés courts</option>
+	<option value="invalid">Configuration invalide</option>
+</select>
+<button id="apply-shared-labels" type="button" disabled="">
+	Appliquer les libellés
+</button>
+<p
+	id="shared-label-feedback"
+	role="status"
+	data-success-message="Libellés appliqués."
+	data-failure-message="Configuration invalide : les libellés précédents sont conservés."
+>
+	Les champs restent modifiables sans JavaScript.
+</p>

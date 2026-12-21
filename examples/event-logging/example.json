@@ -1,0 +1,16 @@
+{
+	"id": "event-logging",
+	"title": "Respond when ingredients change",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": { "code": "Event Logging code 8", "live": "Live example" },
+	"live": {
+		"html": "example.html",
+		"behavior": { "file": "behavior.js", "export": "mount" }
+	},
+	"sources": [
+		{ "file": "example.html", "language": "html" },
+		{ "file": "behavior.js", "language": "javascript" }
+	]
+}

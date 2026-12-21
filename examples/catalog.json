@@ -1,0 +1,436 @@
+{
+	"schemaVersion": 1,
+	"repository": "aarongustafson/form-repeatable",
+	"component": {
+		"package": "@aarongustafson/form-repeatable",
+		"tagName": "form-repeatable",
+		"registrationExport": "./define.js",
+		"version": "1.4.0"
+	},
+	"styles": "form-repeatable::part(button) {\n\tbackground: ButtonFace;\n\tcolor: ButtonText;\n\tborder: 1px solid ButtonText;\n\tpadding: 0.75rem 1.5rem;\n\tborder-radius: 4px;\n\tfont-size: 1rem;\n\tfont-weight: bold;\n\tcursor: pointer;\n\tmargin-block-start: 1rem;\n\tmargin-inline-end: 0.5rem;\n}\n\nform-repeatable::part(button):hover {\n\ttext-decoration: underline;\n}\n\n@supports (background-color: color-mix(in srgb, ButtonFace 95%, ButtonText)) {\n\tform-repeatable::part(button):hover {\n\t\tbackground-color: color-mix(in srgb, ButtonFace 95%, ButtonText);\n\t\ttext-decoration: none;\n\t}\n}\n\n@media (forced-colors: active), (prefers-contrast: more) {\n\tform-repeatable::part(button):hover {\n\t\tbackground-color: ButtonFace;\n\t\ttext-decoration: underline;\n\t}\n}\n\n.demo,\n.example {\n\tcontainer-type: inline-size;\n}\n\n@container (max-width: 600px) {\n\tform-repeatable::part(groups) {\n\t\tgrid-template-columns: minmax(0, 1fr);\n\t}\n\n\tform-repeatable::part(group) {\n\t\tgrid-column: 1 / -1;\n\t\tgrid-template-columns: minmax(0, 1fr);\n\t\trow-gap: 0.5rem;\n\t}\n\n\tform-repeatable::part(content) {\n\t\tmin-inline-size: 0;\n\t}\n\n\tform-repeatable::part(button) {\n\t\tmax-inline-size: 100%;\n\t\twhite-space: normal;\n\t\toverflow-wrap: anywhere;\n\t}\n}\n\n.demo div:not([class]):first-child > label:first-child {\n\tmargin-block-start: 0;\n}\n\n.other-radio,\n.other-checkbox {\n\tdisplay: flex;\n\tmargin-block: 0.25rem;\n\tmin-height: 23px;\n\talign-items: flex-start;\n}\n\n.other-radio label,\n.other-checkbox label {\n\tfont-weight: normal;\n\tmargin-block: 0;\n\tmargin-inline-end: 0.5rem;\n}\n\n.other-radio label + *,\n.other-checkbox label + * {\n\tflex: 1;\n}\n\n:where(body:has(#travel-stops), .component-story)\n\tform-repeatable::part(button) {\n\tpadding: 0.3rem 0.5rem;\n\tmargin-block: 0;\n}\n\n:where(body:has(#travel-stops), .component-story) .output {\n\tmargin-top: 1rem;\n\tpadding: 1rem;\n\tbackground-color: Canvas;\n\tbackground-image: linear-gradient(Field, Field);\n\tcolor: FieldText;\n\tborder-radius: 4px;\n\tfont-family: system-monospace, monospace;\n\tfont-size: 0.875rem;\n\tmax-height: 300px;\n\toverflow-y: auto;\n}\n\n:where(body:has(#travel-stops), .component-story) .output h4 {\n\tmargin-top: 0;\n\tfont-family:\n\t\t-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;\n}\n\n:where(body:has(#travel-stops), .component-story) .output pre {\n\tmargin: 0;\n\twhite-space: pre-wrap;\n}\n\n:where(body:has(#travel-stops), .component-story) .info-box {\n\tmargin-top: 2rem;\n\tpadding: 1.5rem;\n\tbackground-color: ButtonFace;\n\tcolor: ButtonText;\n\tborder-left: 4px solid ButtonBorder;\n\tborder-radius: 4px;\n}\n",
+	"publicFiles": [
+		"index.js",
+		"define.js",
+		"form-repeatable.js",
+		"custom-elements.json"
+	],
+	"examples": [
+		{
+			"id": "travel-stops",
+			"title": "Add travel stops",
+			"description": "<span id=\"initial-fields\"></span>\n<p>\n\tWrap the first group in\n\t<code>&lt;form-repeatable&gt;</code>. Add Another copies it and numbers the\n\tnew label and field ID. Without JavaScript, the initial field stays\n\teditable.\n</p>\n<p>\n\tAdd stops to your journey, then remove one. Remove buttons name the stop\n\tthey delete. Keyboard users can activate either action with Enter or Space;\n\tfocus stays on an available action after the groups change.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": { "code": "Travel Stops code 1", "live": "Live example" },
+			"live": { "html": "example.html" },
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<form-repeatable>\n  <div>\n    <label for=\"stop-1\">Stop 1</label>\n    <input\n      id=\"stop-1\"\n      type=\"text\"\n      name=\"stops[]\"\n      placeholder=\"Enter location\"\n    />\n  </div>\n</form-repeatable>",
+					"marked": "<mark>&lt;form-repeatable&gt;</mark>\n  &lt;div&gt;\n    &lt;label for=&quot;stop-1&quot;&gt;Stop 1&lt;/label&gt;\n    &lt;input\n      id=&quot;stop-1&quot;\n      type=&quot;text&quot;\n      name=&quot;stops[]&quot;\n      placeholder=&quot;Enter location&quot;\n    /&gt;\n  &lt;/div&gt;\n<mark>&lt;/form-repeatable&gt;</mark>"
+				}
+			],
+			"html": "<form id=\"basic-form\">\n\t<fieldset>\n\t\t<legend>Trip Information</legend>\n\t\t<form-repeatable>\n\t\t\t<div>\n\t\t\t\t<label for=\"stop-1\">Stop 1</label>\n\t\t\t\t<input\n\t\t\t\t\tid=\"stop-1\"\n\t\t\t\t\ttype=\"text\"\n\t\t\t\t\tname=\"stops[]\"\n\t\t\t\t\tplaceholder=\"Enter location\"\n\t\t\t\t/>\n\t\t\t</div>\n\t\t</form-repeatable>\n\t</fieldset>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "contact-information",
+			"title": "Keep saved phone numbers",
+			"description": "<span id=\"initial-values\"></span>\n<p>\n\tAuthor several groups when you already have values to edit. Their labels and\n\tvalues remain available before enhancement and if the module fails to load.\n</p>\n<p>\n\tThese three phone fields start with saved values. New groups start from the\n\tfirst field’s authored default, not its current edits. Add a fourth phone to\n\tsee\n\t<code>555-0100</code> copied unchanged, then remove a middle group to see\n\tthe labels close the gap. Use an explicit template if new fields should\n\tstart blank. The\n\t<a href=\"../#numbering-and-field-names\">numbering reference</a>\n\texplains which values change with the group number.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Contact Information code 2",
+				"live": "Live example"
+			},
+			"live": { "html": "example.html" },
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<form-repeatable>\n  <div>\n    <label for=\"phone-1\">Phone 1</label>\n    <input\n      id=\"phone-1\"\n      type=\"tel\"\n      name=\"phones[]\"\n      value=\"555-0100\"\n    />\n  </div>\n  <div>\n    <label for=\"phone-2\">Phone 2</label>\n    <input\n      id=\"phone-2\"\n      type=\"tel\"\n      name=\"phones[]\"\n      value=\"555-0101\"\n    />\n  </div>\n  <div>\n    <label for=\"phone-3\">Phone 3</label>\n    <input\n      id=\"phone-3\"\n      type=\"tel\"\n      name=\"phones[]\"\n      value=\"555-0102\"\n    />\n  </div>\n</form-repeatable>",
+					"marked": "<mark>&lt;form-repeatable&gt;</mark>\n  &lt;div&gt;\n    &lt;label for=&quot;phone-1&quot;&gt;Phone 1&lt;/label&gt;\n    &lt;input\n      id=&quot;phone-1&quot;\n      type=&quot;tel&quot;\n      name=&quot;phones[]&quot;\n      value=&quot;555-0100&quot;\n    /&gt;\n  &lt;/div&gt;\n  &lt;div&gt;\n    &lt;label for=&quot;phone-2&quot;&gt;Phone 2&lt;/label&gt;\n    &lt;input\n      id=&quot;phone-2&quot;\n      type=&quot;tel&quot;\n      name=&quot;phones[]&quot;\n      value=&quot;555-0101&quot;\n    /&gt;\n  &lt;/div&gt;\n  &lt;div&gt;\n    &lt;label for=&quot;phone-3&quot;&gt;Phone 3&lt;/label&gt;\n    &lt;input\n      id=&quot;phone-3&quot;\n      type=&quot;tel&quot;\n      name=&quot;phones[]&quot;\n      value=&quot;555-0102&quot;\n    /&gt;\n  &lt;/div&gt;\n<mark>&lt;/form-repeatable&gt;</mark>"
+				}
+			],
+			"html": "<form id=\"prepopulated-form\">\n\t<fieldset>\n\t\t<legend>Phone Numbers</legend>\n\t\t<form-repeatable>\n\t\t\t<div>\n\t\t\t\t<label for=\"phone-1\">Phone 1</label>\n\t\t\t\t<input\n\t\t\t\t\tid=\"phone-1\"\n\t\t\t\t\ttype=\"tel\"\n\t\t\t\t\tname=\"phones[]\"\n\t\t\t\t\tvalue=\"555-0100\"\n\t\t\t\t/>\n\t\t\t</div>\n\t\t\t<div>\n\t\t\t\t<label for=\"phone-2\">Phone 2</label>\n\t\t\t\t<input\n\t\t\t\t\tid=\"phone-2\"\n\t\t\t\t\ttype=\"tel\"\n\t\t\t\t\tname=\"phones[]\"\n\t\t\t\t\tvalue=\"555-0101\"\n\t\t\t\t/>\n\t\t\t</div>\n\t\t\t<div>\n\t\t\t\t<label for=\"phone-3\">Phone 3</label>\n\t\t\t\t<input\n\t\t\t\t\tid=\"phone-3\"\n\t\t\t\t\ttype=\"tel\"\n\t\t\t\t\tname=\"phones[]\"\n\t\t\t\t\tvalue=\"555-0102\"\n\t\t\t\t/>\n\t\t\t</div>\n\t\t</form-repeatable>\n\t</fieldset>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "email-template",
+			"title": "Start new email fields blank",
+			"description": "<span id=\"explicit-templates\"></span>\n<p>\n\tUse <code>&lt;template&gt;</code> to define new groups with\n\t<code>{n}</code> placeholders in labels and attributes. You can also supply\n\tinitial groups alongside it for a native fallback with different defaults.\n</p>\n<p>\n\tThis template-only example creates one email field after enhancement.\n\tWithout JavaScript, the template stays inert: it provides no editable email\n\tfield.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Email Addresses code 4",
+				"live": "Live example"
+			},
+			"live": { "html": "example.html" },
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<form-repeatable>\n  <template>\n    <div>\n      <label for=\"email-{n}\">Email {n}</label>\n      <input\n        id=\"email-{n}\"\n        type=\"email\"\n        name=\"emails[]\"\n        placeholder=\"user@example.com\"\n      />\n    </div>\n  </template>\n</form-repeatable>",
+					"marked": "<mark>&lt;form-repeatable&gt;</mark>\n  &lt;template&gt;\n    &lt;div&gt;\n      &lt;label for=&quot;email-{n}&quot;&gt;Email {n}&lt;/label&gt;\n      &lt;input\n        id=&quot;email-{n}&quot;\n        type=&quot;email&quot;\n        name=&quot;emails[]&quot;\n        placeholder=&quot;user@example.com&quot;\n      /&gt;\n    &lt;/div&gt;\n  &lt;/template&gt;\n<mark>&lt;/form-repeatable&gt;</mark>"
+				}
+			],
+			"html": "<form id=\"template-form\">\n\t<fieldset>\n\t\t<legend>Contact Emails</legend>\n\t\t<form-repeatable>\n\t\t\t<template>\n\t\t\t\t<div>\n\t\t\t\t\t<label for=\"email-{n}\">Email {n}</label>\n\t\t\t\t\t<input\n\t\t\t\t\t\tid=\"email-{n}\"\n\t\t\t\t\t\ttype=\"email\"\n\t\t\t\t\t\tname=\"emails[]\"\n\t\t\t\t\t\tplaceholder=\"user@example.com\"\n\t\t\t\t\t/>\n\t\t\t\t</div>\n\t\t\t</template>\n\t\t</form-repeatable>\n\t</fieldset>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "team-members",
+			"title": "Keep a team between two and five members",
+			"description": "<span id=\"group-limits\"></span>\n<p>\n\tControl the number of allowed groups with\n\t<code>min</code> and <code>max</code> attributes.\n</p>\n<p>\n\tAuthor two initial fields: <code>min=\"2\"</code> prevents removal below two\n\tbut doesn’t create missing fields. Remove buttons disappear at the minimum,\n\tand Add disappears at five. See the\n\t<a href=\"../#attributes-and-properties\">attribute reference</a>\n\tfor invalid values.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Team Members (2-5 allowed) code 3",
+				"live": "Live example"
+			},
+			"live": { "html": "example.html" },
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<form-repeatable min=\"2\" max=\"5\">\n  <div>\n    <label for=\"member-1\">Member 1</label>\n    <input\n      id=\"member-1\"\n      type=\"text\"\n      name=\"members[]\"\n      placeholder=\"Team member name\"\n    />\n  </div>\n  <div>\n    <label for=\"member-2\">Member 2</label>\n    <input\n      id=\"member-2\"\n      type=\"text\"\n      name=\"members[]\"\n      placeholder=\"Team member name\"\n    />\n  </div>\n</form-repeatable>",
+					"marked": "<mark>&lt;form-repeatable min=&quot;2&quot; max=&quot;5&quot;&gt;</mark>\n  &lt;div&gt;\n    &lt;label for=&quot;member-1&quot;&gt;Member 1&lt;/label&gt;\n    &lt;input\n      id=&quot;member-1&quot;\n      type=&quot;text&quot;\n      name=&quot;members[]&quot;\n      placeholder=&quot;Team member name&quot;\n    /&gt;\n  &lt;/div&gt;\n  &lt;div&gt;\n    &lt;label for=&quot;member-2&quot;&gt;Member 2&lt;/label&gt;\n    &lt;input\n      id=&quot;member-2&quot;\n      type=&quot;text&quot;\n      name=&quot;members[]&quot;\n      placeholder=&quot;Team member name&quot;\n    /&gt;\n  &lt;/div&gt;\n<mark>&lt;/form-repeatable&gt;</mark>"
+				}
+			],
+			"html": "<form id=\"minmax-form\">\n\t<fieldset>\n\t\t<legend>Project Team</legend>\n\t\t<p>Teams can be between 2 and 5 members.</p>\n\t\t<form-repeatable min=\"2\" max=\"5\">\n\t\t\t<div>\n\t\t\t\t<label for=\"member-1\">Member 1</label>\n\t\t\t\t<input\n\t\t\t\t\tid=\"member-1\"\n\t\t\t\t\ttype=\"text\"\n\t\t\t\t\tname=\"members[]\"\n\t\t\t\t\tplaceholder=\"Team member name\"\n\t\t\t\t/>\n\t\t\t</div>\n\t\t\t<div>\n\t\t\t\t<label for=\"member-2\">Member 2</label>\n\t\t\t\t<input\n\t\t\t\t\tid=\"member-2\"\n\t\t\t\t\ttype=\"text\"\n\t\t\t\t\tname=\"members[]\"\n\t\t\t\t\tplaceholder=\"Team member name\"\n\t\t\t\t/>\n\t\t\t</div>\n\t\t</form-repeatable>\n\t</fieldset>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "guest-information",
+			"title": "Guest Information",
+			"description": "<p>\n\tKeep a guest’s name and dietary needs in one fieldset. Add and Remove act on\n\tboth fields together.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Guest Information code 5",
+				"live": "Live example"
+			},
+			"live": { "html": "example.html" },
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<form-repeatable>\n  <fieldset>\n    <legend>Guest 1</legend>\n    <label for=\"guest-1\">Name 1</label>\n    <input\n      id=\"guest-1\"\n      type=\"text\"\n      name=\"guests[]\"\n      placeholder=\"Guest name\"\n    />\n    <label for=\"diet-1\">Dietary Needs 1</label>\n    <select id=\"diet-1\" name=\"diets[]\">\n      <option value=\"\">None</option>\n      <option value=\"vegetarian\">Vegetarian</option>\n      <option value=\"vegan\">Vegan</option>\n      <option value=\"gluten-free\">Gluten-free</option>\n    </select>\n  </fieldset>\n</form-repeatable>",
+					"marked": "<mark>&lt;form-repeatable&gt;</mark>\n  &lt;fieldset&gt;\n    &lt;legend&gt;Guest 1&lt;/legend&gt;\n    &lt;label for=&quot;guest-1&quot;&gt;Name 1&lt;/label&gt;\n    &lt;input\n      id=&quot;guest-1&quot;\n      type=&quot;text&quot;\n      name=&quot;guests[]&quot;\n      placeholder=&quot;Guest name&quot;\n    /&gt;\n    &lt;label for=&quot;diet-1&quot;&gt;Dietary Needs 1&lt;/label&gt;\n    &lt;select id=&quot;diet-1&quot; name=&quot;diets[]&quot;&gt;\n      &lt;option value=&quot;&quot;&gt;None&lt;/option&gt;\n      &lt;option value=&quot;vegetarian&quot;&gt;Vegetarian&lt;/option&gt;\n      &lt;option value=&quot;vegan&quot;&gt;Vegan&lt;/option&gt;\n      &lt;option value=&quot;gluten-free&quot;&gt;Gluten-free&lt;/option&gt;\n    &lt;/select&gt;\n  &lt;/fieldset&gt;\n<mark>&lt;/form-repeatable&gt;</mark>"
+				}
+			],
+			"html": "<form id=\"multiple-form\">\n\t<fieldset>\n\t\t<legend>Event Guests</legend>\n\t\t<form-repeatable>\n\t\t\t<fieldset>\n\t\t\t\t<legend>Guest 1</legend>\n\t\t\t\t<label for=\"guest-1\">Name 1</label>\n\t\t\t\t<input\n\t\t\t\t\tid=\"guest-1\"\n\t\t\t\t\ttype=\"text\"\n\t\t\t\t\tname=\"guests[]\"\n\t\t\t\t\tplaceholder=\"Guest name\"\n\t\t\t\t/>\n\t\t\t\t<label for=\"diet-1\">Dietary Needs 1</label>\n\t\t\t\t<select id=\"diet-1\" name=\"diets[]\">\n\t\t\t\t\t<option value=\"\">None</option>\n\t\t\t\t\t<option value=\"vegetarian\">Vegetarian</option>\n\t\t\t\t\t<option value=\"vegan\">Vegan</option>\n\t\t\t\t\t<option value=\"gluten-free\">Gluten-free</option>\n\t\t\t\t</select>\n\t\t\t</fieldset>\n\t\t</form-repeatable>\n\t</fieldset>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "education-history",
+			"title": "Education History",
+			"description": "<p>\n\tKeep an institution, degree, and notes in one fieldset. Add another school\n\tto copy all three fields. The component numbers each label and its matching\n\tfield ID. See the\n\t<a href=\"../#form-values-reset-and-disabled-state\">form reference</a>\n\tfor select and reset limits.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Education History code 7",
+				"live": "Live example"
+			},
+			"live": { "html": "example.html" },
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<form-repeatable>\n  <fieldset>\n    <legend>School 1</legend>\n    <label for=\"school-1\">Institution 1</label>\n    <input\n      id=\"school-1\"\n      type=\"text\"\n      name=\"schools[]\"\n      placeholder=\"School name\"\n    />\n    <label for=\"degree-1\">Degree 1</label>\n    <select id=\"degree-1\" name=\"degrees[]\">\n      <option value=\"\">Select degree</option>\n      <option value=\"hs\">High School</option>\n      <option value=\"bs\">Bachelor’s</option>\n      <option value=\"ms\">Master’s</option>\n      <option value=\"phd\">Ph.D.</option>\n    </select>\n    <label for=\"notes-1\">Notes 1</label>\n    <textarea\n      id=\"notes-1\"\n      name=\"notes[]\"\n      placeholder=\"Additional information\"\n    ></textarea>\n  </fieldset>\n</form-repeatable>",
+					"marked": "<mark>&lt;form-repeatable&gt;</mark>\n  &lt;fieldset&gt;\n    &lt;legend&gt;School 1&lt;/legend&gt;\n    &lt;label for=&quot;school-1&quot;&gt;Institution 1&lt;/label&gt;\n    &lt;input\n      id=&quot;school-1&quot;\n      type=&quot;text&quot;\n      name=&quot;schools[]&quot;\n      placeholder=&quot;School name&quot;\n    /&gt;\n    &lt;label for=&quot;degree-1&quot;&gt;Degree 1&lt;/label&gt;\n    &lt;select id=&quot;degree-1&quot; name=&quot;degrees[]&quot;&gt;\n      &lt;option value=&quot;&quot;&gt;Select degree&lt;/option&gt;\n      &lt;option value=&quot;hs&quot;&gt;High School&lt;/option&gt;\n      &lt;option value=&quot;bs&quot;&gt;Bachelor’s&lt;/option&gt;\n      &lt;option value=&quot;ms&quot;&gt;Master’s&lt;/option&gt;\n      &lt;option value=&quot;phd&quot;&gt;Ph.D.&lt;/option&gt;\n    &lt;/select&gt;\n    &lt;label for=&quot;notes-1&quot;&gt;Notes 1&lt;/label&gt;\n    &lt;textarea\n      id=&quot;notes-1&quot;\n      name=&quot;notes[]&quot;\n      placeholder=&quot;Additional information&quot;\n    &gt;&lt;/textarea&gt;\n  &lt;/fieldset&gt;\n<mark>&lt;/form-repeatable&gt;</mark>"
+				}
+			],
+			"html": "<form id=\"input-types-form\">\n\t<fieldset>\n\t\t<legend>Schools Attended</legend>\n\t\t<form-repeatable>\n\t\t\t<fieldset>\n\t\t\t\t<legend>School 1</legend>\n\t\t\t\t<label for=\"school-1\">Institution 1</label>\n\t\t\t\t<input\n\t\t\t\t\tid=\"school-1\"\n\t\t\t\t\ttype=\"text\"\n\t\t\t\t\tname=\"schools[]\"\n\t\t\t\t\tplaceholder=\"School name\"\n\t\t\t\t/>\n\t\t\t\t<label for=\"degree-1\">Degree 1</label>\n\t\t\t\t<select id=\"degree-1\" name=\"degrees[]\">\n\t\t\t\t\t<option value=\"\">Select degree</option>\n\t\t\t\t\t<option value=\"hs\">High School</option>\n\t\t\t\t\t<option value=\"bs\">Bachelor’s</option>\n\t\t\t\t\t<option value=\"ms\">Master’s</option>\n\t\t\t\t\t<option value=\"phd\">Ph.D.</option>\n\t\t\t\t</select>\n\t\t\t\t<label for=\"notes-1\">Notes 1</label>\n\t\t\t\t<textarea\n\t\t\t\t\tid=\"notes-1\"\n\t\t\t\t\tname=\"notes[]\"\n\t\t\t\t\tplaceholder=\"Additional information\"\n\t\t\t\t></textarea>\n\t\t\t</fieldset>\n\t\t</form-repeatable>\n\t</fieldset>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "shopping-list",
+			"title": "Shopping List",
+			"description": "<p>\n\t“Add Item” and “Delete Item” use the shopping list’s vocabulary instead of\n\tthe default button text.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Shopping List code 6",
+				"live": "Live example"
+			},
+			"live": { "html": "example.html" },
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<form-repeatable add-label=\"Add Item\" remove-label=\"Delete Item\">\n  <div>\n    <label for=\"item-1\">Item 1</label>\n    <input\n      id=\"item-1\"\n      type=\"text\"\n      name=\"items[]\"\n      placeholder=\"Enter item\"\n    />\n  </div>\n</form-repeatable>",
+					"marked": "<mark>&lt;form-repeatable add-label=&quot;Add Item&quot; remove-label=&quot;Delete Item&quot;&gt;</mark>\n  &lt;div&gt;\n    &lt;label for=&quot;item-1&quot;&gt;Item 1&lt;/label&gt;\n    &lt;input\n      id=&quot;item-1&quot;\n      type=&quot;text&quot;\n      name=&quot;items[]&quot;\n      placeholder=&quot;Enter item&quot;\n    /&gt;\n  &lt;/div&gt;\n<mark>&lt;/form-repeatable&gt;</mark>"
+				}
+			],
+			"html": "<form id=\"custom-labels-form\">\n\t<fieldset>\n\t\t<legend>Items</legend>\n\t\t<form-repeatable add-label=\"Add Item\" remove-label=\"Delete Item\">\n\t\t\t<div>\n\t\t\t\t<label for=\"item-1\">Item 1</label>\n\t\t\t\t<input\n\t\t\t\t\tid=\"item-1\"\n\t\t\t\t\ttype=\"text\"\n\t\t\t\t\tname=\"items[]\"\n\t\t\t\t\tplaceholder=\"Enter item\"\n\t\t\t\t/>\n\t\t\t</div>\n\t\t</form-repeatable>\n\t</fieldset>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "spanish-labels",
+			"title": "Add and remove stops in Spanish",
+			"description": "<p>\n\tTranslate the fields and action buttons together. The initial stop stays\n\teditable without JavaScript.\n</p>\n",
+			"lang": "es",
+			"dir": "ltr",
+			"labels": {
+				"code": "Código para añadir y quitar paradas",
+				"live": "Ejemplo interactivo"
+			},
+			"live": { "html": "example.html" },
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<form-repeatable add-label=\"Añadir parada\" remove-label=\"Quitar\">\n  <div>\n    <label for=\"parada-1\">Parada 1</label>\n    <input\n      id=\"parada-1\"\n      type=\"text\"\n      name=\"paradas[]\"\n      placeholder=\"Lugar\"\n    />\n  </div>\n</form-repeatable>",
+					"marked": "<mark>&lt;form-repeatable add-label=&quot;Añadir parada&quot; remove-label=&quot;Quitar&quot;&gt;</mark>\n  &lt;div&gt;\n    &lt;label for=&quot;parada-1&quot;&gt;Parada 1&lt;/label&gt;\n    &lt;input\n      id=&quot;parada-1&quot;\n      type=&quot;text&quot;\n      name=&quot;paradas[]&quot;\n      placeholder=&quot;Lugar&quot;\n    /&gt;\n  &lt;/div&gt;\n<mark>&lt;/form-repeatable&gt;</mark>"
+				}
+			],
+			"html": "<form>\n\t<form-repeatable add-label=\"Añadir parada\" remove-label=\"Quitar\">\n\t\t<div>\n\t\t\t<label for=\"parada-1\">Parada 1</label>\n\t\t\t<input\n\t\t\t\tid=\"parada-1\"\n\t\t\t\ttype=\"text\"\n\t\t\t\tname=\"paradas[]\"\n\t\t\t\tplaceholder=\"Lugar\"\n\t\t\t/>\n\t\t</div>\n\t</form-repeatable>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "event-registration",
+			"title": "Event Registration Form",
+			"description": "<p>\n\tFill in the event details and add attendees. Register Event displays the\n\tcurrent values. Reset form clears these text fields but keeps the current\n\tgroups; it doesn’t bring back removed attendees.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Event Registration Form code 10",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "example.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<form id=\"combined-form\">\n  <label for=\"event-name\">Event Name</label>\n  <input\n    id=\"event-name\"\n    name=\"eventName\"\n    type=\"text\"\n    placeholder=\"Annual Conference\"\n    required=\"\"\n  />\n\n  <label for=\"event-date\">Date</label>\n  <input id=\"event-date\" name=\"eventDate\" type=\"date\" required=\"\" />\n\n  <label for=\"event-location\">Location</label>\n  <input\n    id=\"event-location\"\n    name=\"eventLocation\"\n    type=\"text\"\n    placeholder=\"City, State\"\n  />\n\n  <fieldset>\n    <legend>Attendees (Min: 1, Max: 10)</legend>\n    <form-repeatable min=\"1\" max=\"10\">\n      <div>\n        <label for=\"attendee-1\">Attendee 1</label>\n        <input\n          id=\"attendee-1\"\n          type=\"text\"\n          name=\"attendees[]\"\n          placeholder=\"Full name\"\n          required=\"\"\n        />\n        <label for=\"att-email-1\">Email 1</label>\n        <input\n          id=\"att-email-1\"\n          type=\"email\"\n          name=\"emails[]\"\n          placeholder=\"email@example.com\"\n        />\n      </div>\n    </form-repeatable>\n  </fieldset>\n\n  <button type=\"submit\">Register Event</button>\n  <button type=\"reset\">Reset form</button>\n</form>\n<div\n  class=\"output\"\n  id=\"combined-output\"\n  data-heading=\"FormData Contents:\"\n></div>",
+					"marked": "&lt;form id=&quot;combined-form&quot;&gt;\n  &lt;label for=&quot;event-name&quot;&gt;Event Name&lt;/label&gt;\n  &lt;input\n    id=&quot;event-name&quot;\n    name=&quot;eventName&quot;\n    type=&quot;text&quot;\n    placeholder=&quot;Annual Conference&quot;\n    required=&quot;&quot;\n  /&gt;\n\n  &lt;label for=&quot;event-date&quot;&gt;Date&lt;/label&gt;\n  &lt;input id=&quot;event-date&quot; name=&quot;eventDate&quot; type=&quot;date&quot; required=&quot;&quot; /&gt;\n\n  &lt;label for=&quot;event-location&quot;&gt;Location&lt;/label&gt;\n  &lt;input\n    id=&quot;event-location&quot;\n    name=&quot;eventLocation&quot;\n    type=&quot;text&quot;\n    placeholder=&quot;City, State&quot;\n  /&gt;\n\n  &lt;fieldset&gt;\n    &lt;legend&gt;Attendees (Min: 1, Max: 10)&lt;/legend&gt;\n    <mark>&lt;form-repeatable min=&quot;1&quot; max=&quot;10&quot;&gt;</mark>\n      &lt;div&gt;\n        &lt;label for=&quot;attendee-1&quot;&gt;Attendee 1&lt;/label&gt;\n        &lt;input\n          id=&quot;attendee-1&quot;\n          type=&quot;text&quot;\n          name=&quot;attendees[]&quot;\n          placeholder=&quot;Full name&quot;\n          required=&quot;&quot;\n        /&gt;\n        &lt;label for=&quot;att-email-1&quot;&gt;Email 1&lt;/label&gt;\n        &lt;input\n          id=&quot;att-email-1&quot;\n          type=&quot;email&quot;\n          name=&quot;emails[]&quot;\n          placeholder=&quot;email@example.com&quot;\n        /&gt;\n      &lt;/div&gt;\n    <mark>&lt;/form-repeatable&gt;</mark>\n  &lt;/fieldset&gt;\n\n  &lt;button type=&quot;submit&quot;&gt;Register Event&lt;/button&gt;\n  &lt;button type=&quot;reset&quot;&gt;Reset form&lt;/button&gt;\n&lt;/form&gt;\n&lt;div\n  class=&quot;output&quot;\n  id=&quot;combined-output&quot;\n  data-heading=&quot;FormData Contents:&quot;\n&gt;&lt;/div&gt;"
+				},
+				{
+					"file": "behavior.js",
+					"language": "javascript",
+					"code": "export function mount(root) {\n  const form = root.querySelector('#combined-form');\n  const output = root.querySelector('#combined-output');\n  const host = form.querySelector('form-repeatable');\n  const initial = [...output.childNodes];\n  const controller = new AbortController();\n  const options = { signal: controller.signal };\n  let reset;\n  const display = () => {\n    const data = Object.create(null);\n    for (const [key, value] of new FormData(form)) {\n      const name = key.endsWith('[]') ? key.slice(0, -2) : key;\n      if (key.endsWith('[]')) (data[name] ??= []).push(value);\n      else if (!Object.hasOwn(data, name)) data[name] = value;\n      else data[name] = [data[name]].flat().concat(value);\n    }\n    const heading = output.ownerDocument.createElement('h4');\n    heading.textContent = output.dataset.heading;\n    const contents = output.ownerDocument.createElement('pre');\n    contents.textContent = JSON.stringify(data, null, 2);\n    output.replaceChildren(heading, contents);\n  };\n  form.addEventListener(\n    'submit',\n    (event) => {\n      event.preventDefault();\n      clearTimeout(reset);\n      display();\n    },\n    options,\n  );\n  form.addEventListener(\n    'reset',\n    () => {\n      clearTimeout(reset);\n      reset = setTimeout(display, 0);\n    },\n    options,\n  );\n  host.addEventListener('form-repeatable:added', display, options);\n  host.addEventListener('form-repeatable:removed', display, options);\n  display();\n  return () => {\n    clearTimeout(reset);\n    controller.abort();\n    output.replaceChildren(...initial);\n  };\n}",
+					"marked": "<mark>export function mount(root) {\n  const form = root.querySelector('#combined-form');\n  const output = root.querySelector('#combined-output');\n  const host = form.querySelector('form-repeatable');\n  const initial = [...output.childNodes];\n  const controller = new AbortController();\n  const options = { signal: controller.signal };\n  let reset;\n  const display = () =&gt; {\n    const data = Object.create(null);\n    for (const [key, value] of new FormData(form)) {\n      const name = key.endsWith('[]') ? key.slice(0, -2) : key;\n      if (key.endsWith('[]')) (data[name] ??= []).push(value);\n      else if (!Object.hasOwn(data, name)) data[name] = value;\n      else data[name] = [data[name]].flat().concat(value);\n    }\n    const heading = output.ownerDocument.createElement('h4');\n    heading.textContent = output.dataset.heading;\n    const contents = output.ownerDocument.createElement('pre');\n    contents.textContent = JSON.stringify(data, null, 2);\n    output.replaceChildren(heading, contents);\n  };\n  form.addEventListener(\n    'submit',\n    (event) =&gt; {\n      event.preventDefault();\n      clearTimeout(reset);\n      display();\n    },\n    options,\n  );\n  form.addEventListener(\n    'reset',\n    () =&gt; {\n      clearTimeout(reset);\n      reset = setTimeout(display, 0);\n    },\n    options,\n  );\n  host.addEventListener('form-repeatable:added', display, options);\n  host.addEventListener('form-repeatable:removed', display, options);\n  display();\n  return () =&gt; {\n    clearTimeout(reset);\n    controller.abort();\n    output.replaceChildren(...initial);\n  };\n}</mark>"
+				}
+			],
+			"html": "<form id=\"combined-form\">\n\t<label for=\"event-name\">Event Name</label>\n\t<input\n\t\tid=\"event-name\"\n\t\tname=\"eventName\"\n\t\ttype=\"text\"\n\t\tplaceholder=\"Annual Conference\"\n\t\trequired=\"\"\n\t/>\n\n\t<label for=\"event-date\">Date</label>\n\t<input id=\"event-date\" name=\"eventDate\" type=\"date\" required=\"\" />\n\n\t<label for=\"event-location\">Location</label>\n\t<input\n\t\tid=\"event-location\"\n\t\tname=\"eventLocation\"\n\t\ttype=\"text\"\n\t\tplaceholder=\"City, State\"\n\t/>\n\n\t<fieldset>\n\t\t<legend>Attendees (Min: 1, Max: 10)</legend>\n\t\t<form-repeatable min=\"1\" max=\"10\">\n\t\t\t<div>\n\t\t\t\t<label for=\"attendee-1\">Attendee 1</label>\n\t\t\t\t<input\n\t\t\t\t\tid=\"attendee-1\"\n\t\t\t\t\ttype=\"text\"\n\t\t\t\t\tname=\"attendees[]\"\n\t\t\t\t\tplaceholder=\"Full name\"\n\t\t\t\t\trequired=\"\"\n\t\t\t\t/>\n\t\t\t\t<label for=\"att-email-1\">Email 1</label>\n\t\t\t\t<input\n\t\t\t\t\tid=\"att-email-1\"\n\t\t\t\t\ttype=\"email\"\n\t\t\t\t\tname=\"emails[]\"\n\t\t\t\t\tplaceholder=\"email@example.com\"\n\t\t\t\t/>\n\t\t\t</div>\n\t\t</form-repeatable>\n\t</fieldset>\n\n\t<button type=\"submit\">Register Event</button>\n\t<button type=\"reset\">Reset form</button>\n</form>\n<div\n\tclass=\"output\"\n\tid=\"combined-output\"\n\tdata-heading=\"FormData Contents:\"\n></div>\n",
+			"styles": "",
+			"behavior": "export function mount(root) {\n\tconst form = root.querySelector('#combined-form');\n\tconst output = root.querySelector('#combined-output');\n\tconst host = form.querySelector('form-repeatable');\n\tconst initial = [...output.childNodes];\n\tconst controller = new AbortController();\n\tconst options = { signal: controller.signal };\n\tlet reset;\n\tconst display = () => {\n\t\tconst data = Object.create(null);\n\t\tfor (const [key, value] of new FormData(form)) {\n\t\t\tconst name = key.endsWith('[]') ? key.slice(0, -2) : key;\n\t\t\tif (key.endsWith('[]')) (data[name] ??= []).push(value);\n\t\t\telse if (!Object.hasOwn(data, name)) data[name] = value;\n\t\t\telse data[name] = [data[name]].flat().concat(value);\n\t\t}\n\t\tconst heading = output.ownerDocument.createElement('h4');\n\t\theading.textContent = output.dataset.heading;\n\t\tconst contents = output.ownerDocument.createElement('pre');\n\t\tcontents.textContent = JSON.stringify(data, null, 2);\n\t\toutput.replaceChildren(heading, contents);\n\t};\n\tform.addEventListener(\n\t\t'submit',\n\t\t(event) => {\n\t\t\tevent.preventDefault();\n\t\t\tclearTimeout(reset);\n\t\t\tdisplay();\n\t\t},\n\t\toptions,\n\t);\n\tform.addEventListener(\n\t\t'reset',\n\t\t() => {\n\t\t\tclearTimeout(reset);\n\t\t\treset = setTimeout(display, 0);\n\t\t},\n\t\toptions,\n\t);\n\thost.addEventListener('form-repeatable:added', display, options);\n\thost.addEventListener('form-repeatable:removed', display, options);\n\tdisplay();\n\treturn () => {\n\t\tclearTimeout(reset);\n\t\tcontroller.abort();\n\t\toutput.replaceChildren(...initial);\n\t};\n}\n",
+			"behaviorPath": "../examples/event-registration/behavior.js"
+		},
+		{
+			"id": "group-commands",
+			"title": "Add and remove a group from your application",
+			"description": "<p>\n\tThe application buttons below call\n\t<code>addGroup()</code> and <code>removeGroup(id)</code>. Keep the returned\n\tstable ID rather than an index, which changes after removals. The count\n\tcomes from read-only <code>groupCount</code>. Try adding beyond three to see\n\tthe blocked result; no extra group or event is created.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": { "code": "Group command code", "live": "Live example" },
+			"live": {
+				"html": "example.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<form>\n  <form-repeatable id=\"command-repeatable\" max=\"3\">\n    <div>\n      <label for=\"api-contact-1\">Contact 1</label\n      ><input id=\"api-contact-1\" name=\"api-contacts[]\" />\n    </div>\n  </form-repeatable>\n</form>\n<button type=\"button\" id=\"add-contact\" disabled=\"\">\n  Add a contact through the API\n</button>\n<button type=\"button\" id=\"remove-added-contact\" disabled=\"\">\n  Remove the last API-added contact\n</button>\n<p\n  id=\"command-feedback\"\n  role=\"status\"\n  data-added-message=\"Contact added. Groups: {count}.\"\n  data-removed-message=\"Contact removed. Groups: {count}.\"\n  data-remove-blocked-message=\"No contact was removed. It may already be gone or at the minimum.\"\n  data-blocked-message=\"No contact was added. The component is unavailable or at its limit.\"\n>\n  The initial field stays editable without JavaScript; application actions\n  require the module.\n</p>",
+					"marked": "&lt;form&gt;\n  <mark>&lt;form-repeatable id=&quot;command-repeatable&quot; max=&quot;3&quot;&gt;</mark>\n    &lt;div&gt;\n      &lt;label for=&quot;api-contact-1&quot;&gt;Contact 1&lt;/label\n      &gt;&lt;input id=&quot;api-contact-1&quot; name=&quot;api-contacts[]&quot; /&gt;\n    &lt;/div&gt;\n  <mark>&lt;/form-repeatable&gt;</mark>\n&lt;/form&gt;\n&lt;button type=&quot;button&quot; id=&quot;add-contact&quot; disabled=&quot;&quot;&gt;\n  Add a contact through the API\n&lt;/button&gt;\n&lt;button type=&quot;button&quot; id=&quot;remove-added-contact&quot; disabled=&quot;&quot;&gt;\n  Remove the last API-added contact\n&lt;/button&gt;\n&lt;p\n  id=&quot;command-feedback&quot;\n  role=&quot;status&quot;\n  data-added-message=&quot;Contact added. Groups: {count}.&quot;\n  data-removed-message=&quot;Contact removed. Groups: {count}.&quot;\n  data-remove-blocked-message=&quot;No contact was removed. It may already be gone or at the minimum.&quot;\n  data-blocked-message=&quot;No contact was added. The component is unavailable or at its limit.&quot;\n&gt;\n  The initial field stays editable without JavaScript; application actions\n  require the module.\n&lt;/p&gt;"
+				},
+				{
+					"file": "behavior.js",
+					"language": "javascript",
+					"code": "export function mount(root) {\n  const host = root.querySelector('#command-repeatable');\n  const add = root.querySelector('#add-contact');\n  const remove = root.querySelector('#remove-added-contact');\n  const feedback = root.querySelector('#command-feedback');\n  const initial = feedback.textContent;\n  const controller = new AbortController();\n  const options = { signal: controller.signal };\n  let lastAdded;\n  const update = () => {\n    const focused = remove === remove.ownerDocument.activeElement;\n    remove.disabled =\n      !lastAdded?.element.isConnected || host.groupCount <= host.min;\n    if (focused && remove.disabled) add.focus();\n  };\n  const report = (message) => {\n    feedback.textContent = message.replace('{count}', host.groupCount);\n  };\n  add.disabled = false;\n  add.addEventListener(\n    'click',\n    () => {\n      const added = host.addGroup();\n      if (added) lastAdded = added;\n      update();\n      report(\n        added\n          ? feedback.dataset.addedMessage\n          : feedback.dataset.blockedMessage,\n      );\n    },\n    options,\n  );\n  remove.addEventListener(\n    'click',\n    () => {\n      const removed = lastAdded && host.removeGroup(lastAdded.id);\n      update();\n      report(\n        removed\n          ? feedback.dataset.removedMessage\n          : feedback.dataset.removeBlockedMessage,\n      );\n    },\n    options,\n  );\n  host.addEventListener('form-repeatable:added', update, options);\n  host.addEventListener('form-repeatable:removed', update, options);\n  return () => {\n    controller.abort();\n    add.disabled = remove.disabled = true;\n    feedback.textContent = initial;\n  };\n}",
+					"marked": "<mark>export function mount(root) {\n  const host = root.querySelector('#command-repeatable');\n  const add = root.querySelector('#add-contact');\n  const remove = root.querySelector('#remove-added-contact');\n  const feedback = root.querySelector('#command-feedback');\n  const initial = feedback.textContent;\n  const controller = new AbortController();\n  const options = { signal: controller.signal };\n  let lastAdded;\n  const update = () =&gt; {\n    const focused = remove === remove.ownerDocument.activeElement;\n    remove.disabled =\n      !lastAdded?.element.isConnected || host.groupCount &lt;= host.min;\n    if (focused &amp;&amp; remove.disabled) add.focus();\n  };\n  const report = (message) =&gt; {\n    feedback.textContent = message.replace('{count}', host.groupCount);\n  };\n  add.disabled = false;\n  add.addEventListener(\n    'click',\n    () =&gt; {\n      const added = host.addGroup();\n      if (added) lastAdded = added;\n      update();\n      report(\n        added\n          ? feedback.dataset.addedMessage\n          : feedback.dataset.blockedMessage,\n      );\n    },\n    options,\n  );\n  remove.addEventListener(\n    'click',\n    () =&gt; {\n      const removed = lastAdded &amp;&amp; host.removeGroup(lastAdded.id);\n      update();\n      report(\n        removed\n          ? feedback.dataset.removedMessage\n          : feedback.dataset.removeBlockedMessage,\n      );\n    },\n    options,\n  );\n  host.addEventListener('form-repeatable:added', update, options);\n  host.addEventListener('form-repeatable:removed', update, options);\n  return () =&gt; {\n    controller.abort();\n    add.disabled = remove.disabled = true;\n    feedback.textContent = initial;\n  };\n}</mark>"
+				}
+			],
+			"html": "<form>\n\t<form-repeatable id=\"command-repeatable\" max=\"3\">\n\t\t<div>\n\t\t\t<label for=\"api-contact-1\">Contact 1</label\n\t\t\t><input id=\"api-contact-1\" name=\"api-contacts[]\" />\n\t\t</div>\n\t</form-repeatable>\n</form>\n<button type=\"button\" id=\"add-contact\" disabled=\"\">\n\tAdd a contact through the API\n</button>\n<button type=\"button\" id=\"remove-added-contact\" disabled=\"\">\n\tRemove the last API-added contact\n</button>\n<p\n\tid=\"command-feedback\"\n\trole=\"status\"\n\tdata-added-message=\"Contact added. Groups: {count}.\"\n\tdata-removed-message=\"Contact removed. Groups: {count}.\"\n\tdata-remove-blocked-message=\"No contact was removed. It may already be gone or at the minimum.\"\n\tdata-blocked-message=\"No contact was added. The component is unavailable or at its limit.\"\n>\n\tThe initial field stays editable without JavaScript; application actions\n\trequire the module.\n</p>\n",
+			"styles": "",
+			"behavior": "export function mount(root) {\n\tconst host = root.querySelector('#command-repeatable');\n\tconst add = root.querySelector('#add-contact');\n\tconst remove = root.querySelector('#remove-added-contact');\n\tconst feedback = root.querySelector('#command-feedback');\n\tconst initial = feedback.textContent;\n\tconst controller = new AbortController();\n\tconst options = { signal: controller.signal };\n\tlet lastAdded;\n\tconst update = () => {\n\t\tconst focused = remove === remove.ownerDocument.activeElement;\n\t\tremove.disabled =\n\t\t\t!lastAdded?.element.isConnected || host.groupCount <= host.min;\n\t\tif (focused && remove.disabled) add.focus();\n\t};\n\tconst report = (message) => {\n\t\tfeedback.textContent = message.replace('{count}', host.groupCount);\n\t};\n\tadd.disabled = false;\n\tadd.addEventListener(\n\t\t'click',\n\t\t() => {\n\t\t\tconst added = host.addGroup();\n\t\t\tif (added) lastAdded = added;\n\t\t\tupdate();\n\t\t\treport(\n\t\t\t\tadded\n\t\t\t\t\t? feedback.dataset.addedMessage\n\t\t\t\t\t: feedback.dataset.blockedMessage,\n\t\t\t);\n\t\t},\n\t\toptions,\n\t);\n\tremove.addEventListener(\n\t\t'click',\n\t\t() => {\n\t\t\tconst removed = lastAdded && host.removeGroup(lastAdded.id);\n\t\t\tupdate();\n\t\t\treport(\n\t\t\t\tremoved\n\t\t\t\t\t? feedback.dataset.removedMessage\n\t\t\t\t\t: feedback.dataset.removeBlockedMessage,\n\t\t\t);\n\t\t},\n\t\toptions,\n\t);\n\thost.addEventListener('form-repeatable:added', update, options);\n\thost.addEventListener('form-repeatable:removed', update, options);\n\treturn () => {\n\t\tcontroller.abort();\n\t\tadd.disabled = remove.disabled = true;\n\t\tfeedback.textContent = initial;\n\t};\n}\n",
+			"behaviorPath": "../examples/group-commands/behavior.js"
+		},
+		{
+			"id": "event-logging",
+			"title": "Respond when ingredients change",
+			"description": "<span id=\"group-events\"></span>\n<p>\n\tAdd or remove an ingredient to see its event name and current group count.\n\tYour application can listen for these events without inspecting the\n\tgenerated buttons. The\n\t<a href=\"../#events\">event reference</a> describes the full detail object.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Event Logging code 8",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "example.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<form id=\"events-form\">\n  <fieldset>\n    <legend>Ingredients</legend>\n    <form-repeatable id=\"event-repeatable\">\n      <div>\n        <label for=\"ingredient-1\">Ingredient 1</label>\n        <input\n          id=\"ingredient-1\"\n          type=\"text\"\n          name=\"ingredients[]\"\n          placeholder=\"Add ingredient\"\n        />\n      </div>\n    </form-repeatable>\n  </fieldset>\n</form>\n<div class=\"output\" id=\"events-output\">\n  <h4>Event Log:</h4>\n  <pre id=\"event-log\" data-message=\"{event} - Group count: {count}\"></pre>\n</div>",
+					"marked": "&lt;form id=&quot;events-form&quot;&gt;\n  &lt;fieldset&gt;\n    &lt;legend&gt;Ingredients&lt;/legend&gt;\n    <mark>&lt;form-repeatable id=&quot;event-repeatable&quot;&gt;</mark>\n      &lt;div&gt;\n        &lt;label for=&quot;ingredient-1&quot;&gt;Ingredient 1&lt;/label&gt;\n        &lt;input\n          id=&quot;ingredient-1&quot;\n          type=&quot;text&quot;\n          name=&quot;ingredients[]&quot;\n          placeholder=&quot;Add ingredient&quot;\n        /&gt;\n      &lt;/div&gt;\n    <mark>&lt;/form-repeatable&gt;</mark>\n  &lt;/fieldset&gt;\n&lt;/form&gt;\n&lt;div class=&quot;output&quot; id=&quot;events-output&quot;&gt;\n  &lt;h4&gt;Event Log:&lt;/h4&gt;\n  &lt;pre id=&quot;event-log&quot; data-message=&quot;{event} - Group count: {count}&quot;&gt;&lt;/pre&gt;\n&lt;/div&gt;"
+				},
+				{
+					"file": "behavior.js",
+					"language": "javascript",
+					"code": "export function mount(root) {\n  const host = root.querySelector('#event-repeatable');\n  const log = root.querySelector('#event-log');\n  const initial = log.textContent;\n  const controller = new AbortController();\n  const record = (event) => {\n    const message = log.dataset.message\n      .replace('{event}', event.type)\n      .replace('{count}', event.detail.groupCount);\n    log.textContent = `[${new Date().toLocaleTimeString()}] ${message}\\n${log.textContent}`;\n  };\n  for (const type of ['form-repeatable:added', 'form-repeatable:removed'])\n    host.addEventListener(type, record, { signal: controller.signal });\n  return () => {\n    controller.abort();\n    log.textContent = initial;\n  };\n}",
+					"marked": "<mark>export function mount(root) {\n  const host = root.querySelector('#event-repeatable');\n  const log = root.querySelector('#event-log');\n  const initial = log.textContent;\n  const controller = new AbortController();\n  const record = (event) =&gt; {\n    const message = log.dataset.message\n      .replace('{event}', event.type)\n      .replace('{count}', event.detail.groupCount);\n    log.textContent = `[${new Date().toLocaleTimeString()}] ${message}\\n${log.textContent}`;\n  };\n  for (const type of ['form-repeatable:added', 'form-repeatable:removed'])\n    host.addEventListener(type, record, { signal: controller.signal });\n  return () =&gt; {\n    controller.abort();\n    log.textContent = initial;\n  };\n}</mark>"
+				}
+			],
+			"html": "<form id=\"events-form\">\n\t<fieldset>\n\t\t<legend>Ingredients</legend>\n\t\t<form-repeatable id=\"event-repeatable\">\n\t\t\t<div>\n\t\t\t\t<label for=\"ingredient-1\">Ingredient 1</label>\n\t\t\t\t<input\n\t\t\t\t\tid=\"ingredient-1\"\n\t\t\t\t\ttype=\"text\"\n\t\t\t\t\tname=\"ingredients[]\"\n\t\t\t\t\tplaceholder=\"Add ingredient\"\n\t\t\t\t/>\n\t\t\t</div>\n\t\t</form-repeatable>\n\t</fieldset>\n</form>\n<div class=\"output\" id=\"events-output\">\n\t<h4>Event Log:</h4>\n\t<pre id=\"event-log\" data-message=\"{event} - Group count: {count}\"></pre>\n</div>\n",
+			"styles": "",
+			"behavior": "export function mount(root) {\n\tconst host = root.querySelector('#event-repeatable');\n\tconst log = root.querySelector('#event-log');\n\tconst initial = log.textContent;\n\tconst controller = new AbortController();\n\tconst record = (event) => {\n\t\tconst message = log.dataset.message\n\t\t\t.replace('{event}', event.type)\n\t\t\t.replace('{count}', event.detail.groupCount);\n\t\tlog.textContent = `[${new Date().toLocaleTimeString()}] ${message}\\n${log.textContent}`;\n\t};\n\tfor (const type of ['form-repeatable:added', 'form-repeatable:removed'])\n\t\thost.addEventListener(type, record, { signal: controller.signal });\n\treturn () => {\n\t\tcontroller.abort();\n\t\tlog.textContent = initial;\n\t};\n}\n",
+			"behaviorPath": "../examples/event-logging/behavior.js"
+		},
+		{
+			"id": "styled-buttons",
+			"title": "Style the group controls",
+			"description": "<span id=\"custom-styling\"></span>\n<p>\n\tUse CSS <code>::part()</code> to style the existing controls and group\n\twrappers. See the <a href=\"../#styling\">styling reference</a> for all parts\n\tand the page stylesheet snapshot’s limits.\n</p>\n<p>\n\tThis example uses <code>::part()</code> selectors to customize button\n\tappearance. Both actions keep text labels and native focus; color is\n\tsupplementary. Remove stacks below the fields when the live panel is\n\tnarrower than 600px, even in a wide window. The <code>.demo</code> wrapper\n\tsupplies the size container; use your own panel selector in an application.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Styled Buttons code 9",
+				"live": "Live example"
+			},
+			"live": { "html": "example.html", "styles": ["styles.css"] },
+			"sources": [
+				{
+					"file": "styles.css",
+					"language": "css",
+					"code": "form-repeatable.custom::part(button) {\n  border: 1px solid currentColor;\n  padding: 0.5rem 1rem;\n  border-radius: 4px;\n}\n\nform-repeatable.custom::part(add-button) {\n  background: #17652e;\n  color: #fff;\n}\n\nform-repeatable.custom::part(add-button):hover {\n  background: #114b22;\n}\n\nform-repeatable.custom::part(remove-button) {\n  background: #982b39;\n  color: #fff;\n}\n\nform-repeatable.custom::part(remove-button):hover {\n  background: #761f2c;\n}\n\nform-repeatable.custom::part(group) {\n  padding: 1rem;\n  background: Canvas;\n  color: CanvasText;\n  border-radius: 4px;\n  margin-bottom: 0.5rem;\n}\n\n.demo {\n  container-type: inline-size;\n}\n\n@container (max-width: 600px) {\n  form-repeatable::part(groups) {\n    grid-template-columns: minmax(0, 1fr);\n  }\n\n  form-repeatable::part(group) {\n    grid-column: 1 / -1;\n    grid-template-columns: minmax(0, 1fr);\n    row-gap: 0.5rem;\n  }\n\n  form-repeatable::part(content) {\n    min-inline-size: 0;\n  }\n\n  form-repeatable::part(button) {\n    max-inline-size: 100%;\n    white-space: normal;\n    overflow-wrap: anywhere;\n  }\n}",
+					"marked": "<mark>form-repeatable.custom::part(button) {\n  border: 1px solid currentColor;\n  padding: 0.5rem 1rem;\n  border-radius: 4px;\n}\n\nform-repeatable.custom::part(add-button) {\n  background: #17652e;\n  color: #fff;\n}\n\nform-repeatable.custom::part(add-button):hover {\n  background: #114b22;\n}\n\nform-repeatable.custom::part(remove-button) {\n  background: #982b39;\n  color: #fff;\n}\n\nform-repeatable.custom::part(remove-button):hover {\n  background: #761f2c;\n}\n\nform-repeatable.custom::part(group) {\n  padding: 1rem;\n  background: Canvas;\n  color: CanvasText;\n  border-radius: 4px;\n  margin-bottom: 0.5rem;\n}\n\n.demo {\n  container-type: inline-size;\n}\n\n@container (max-width: 600px) {\n  form-repeatable::part(groups) {\n    grid-template-columns: minmax(0, 1fr);\n  }\n\n  form-repeatable::part(group) {\n    grid-column: 1 / -1;\n    grid-template-columns: minmax(0, 1fr);\n    row-gap: 0.5rem;\n  }\n\n  form-repeatable::part(content) {\n    min-inline-size: 0;\n  }\n\n  form-repeatable::part(button) {\n    max-inline-size: 100%;\n    white-space: normal;\n    overflow-wrap: anywhere;\n  }\n}</mark>"
+				},
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<form-repeatable class=\"custom\">\n  <div>\n    <label for=\"task-1\">Task 1</label>\n    <input\n      id=\"task-1\"\n      type=\"text\"\n      name=\"tasks[]\"\n      placeholder=\"Enter task\"\n    />\n  </div>\n</form-repeatable>",
+					"marked": "<mark>&lt;form-repeatable class=&quot;custom&quot;&gt;</mark>\n  &lt;div&gt;\n    &lt;label for=&quot;task-1&quot;&gt;Task 1&lt;/label&gt;\n    &lt;input\n      id=&quot;task-1&quot;\n      type=&quot;text&quot;\n      name=&quot;tasks[]&quot;\n      placeholder=&quot;Enter task&quot;\n    /&gt;\n  &lt;/div&gt;\n<mark>&lt;/form-repeatable&gt;</mark>"
+				}
+			],
+			"html": "<form id=\"styled-form\">\n\t<fieldset>\n\t\t<legend>Styled Example</legend>\n\t\t<form-repeatable class=\"custom\">\n\t\t\t<div>\n\t\t\t\t<label for=\"task-1\">Task 1</label>\n\t\t\t\t<input\n\t\t\t\t\tid=\"task-1\"\n\t\t\t\t\ttype=\"text\"\n\t\t\t\t\tname=\"tasks[]\"\n\t\t\t\t\tplaceholder=\"Enter task\"\n\t\t\t\t/>\n\t\t\t</div>\n\t\t</form-repeatable>\n\t</fieldset>\n</form>\n",
+			"styles": "form-repeatable.custom::part(button) {\n\tborder: 1px solid currentColor;\n\tpadding: 0.5rem 1rem;\n\tborder-radius: 4px;\n}\n\nform-repeatable.custom::part(add-button) {\n\tbackground: #17652e;\n\tcolor: #fff;\n}\n\nform-repeatable.custom::part(add-button):hover {\n\tbackground: #114b22;\n}\n\nform-repeatable.custom::part(remove-button) {\n\tbackground: #982b39;\n\tcolor: #fff;\n}\n\nform-repeatable.custom::part(remove-button):hover {\n\tbackground: #761f2c;\n}\n\nform-repeatable.custom::part(group) {\n\tpadding: 1rem;\n\tbackground: Canvas;\n\tcolor: CanvasText;\n\tborder-radius: 4px;\n\tmargin-bottom: 0.5rem;\n}\n\n.demo {\n\tcontainer-type: inline-size;\n}\n\n@container (max-width: 600px) {\n\tform-repeatable::part(groups) {\n\t\tgrid-template-columns: minmax(0, 1fr);\n\t}\n\n\tform-repeatable::part(group) {\n\t\tgrid-column: 1 / -1;\n\t\tgrid-template-columns: minmax(0, 1fr);\n\t\trow-gap: 0.5rem;\n\t}\n\n\tform-repeatable::part(content) {\n\t\tmin-inline-size: 0;\n\t}\n\n\tform-repeatable::part(button) {\n\t\tmax-inline-size: 100%;\n\t\twhite-space: normal;\n\t\toverflow-wrap: anywhere;\n\t}\n}\n",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "contact-emails",
+			"title": "A contact’s email addresses",
+			"description": "<p>\n\tThe class-only import does not register the element. This page waits for its\n\tstylesheets before registration so the component can copy the field styles.\n\tAdd another address, then remove one: each Remove button names its email\n\tgroup. Without JavaScript, or if the module or stylesheets fail to load, the\n\tauthored email field remains editable.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "A contact’s email addresses code 1",
+				"live": "Live example"
+			},
+			"live": { "html": "example.html" },
+			"sources": [
+				{
+					"file": "registration.html",
+					"language": "html",
+					"code": "<script type=\"module\">\n  import { FormRepeatableElement } from 'https://esm.sh/@aarongustafson/form-repeatable@1.4.0/form-repeatable.js?bundle&target=es2022';\n\n  const styles = Array.from(\n    document.querySelectorAll('link[rel=\"stylesheet\"]'),\n  );\n  try {\n    const results = await Promise.all(\n      styles.map(\n        (link) =>\n          demoStyleResults.get(link) ||\n          (link.sheet ? 'load' : null) ||\n          new Promise((resolve) => {\n            const complete = (event) => {\n              link.removeEventListener('load', complete);\n              link.removeEventListener('error', complete);\n              resolve(event.type);\n            };\n            link.addEventListener('load', complete);\n            link.addEventListener('error', complete);\n          }),\n      ),\n    );\n    const failed = results.indexOf('error');\n    if (failed !== -1) {\n      throw new Error(\n        `Demo stylesheet could not load: ${styles[failed].href}`,\n      );\n    }\n  } finally {\n    document.removeEventListener('load', recordDemoStyle, true);\n    document.removeEventListener('error', recordDemoStyle, true);\n  }\n\n  if (!customElements.get('form-repeatable')) {\n    customElements.define('form-repeatable', FormRepeatableElement);\n  }\n</script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import { FormRepeatableElement } from 'https://esm.sh/@aarongustafson/form-repeatable@1.4.0/form-repeatable.js?bundle&amp;target=es2022';\n\n  const styles = Array.from(\n    document.querySelectorAll('link[rel=&quot;stylesheet&quot;]'),\n  );\n  try {\n    const results = await Promise.all(\n      styles.map(\n        (link) =&gt;\n          demoStyleResults.get(link) ||\n          (link.sheet ? 'load' : null) ||\n          new Promise((resolve) =&gt; {\n            const complete = (event) =&gt; {\n              link.removeEventListener('load', complete);\n              link.removeEventListener('error', complete);\n              resolve(event.type);\n            };\n            link.addEventListener('load', complete);\n            link.addEventListener('error', complete);\n          }),\n      ),\n    );\n    const failed = results.indexOf('error');\n    if (failed !== -1) {\n      throw new Error(\n        `Demo stylesheet could not load: ${styles[failed].href}`,\n      );\n    }\n  } finally {\n    document.removeEventListener('load', recordDemoStyle, true);\n    document.removeEventListener('error', recordDemoStyle, true);\n  }\n\n  if (!customElements.get('form-repeatable')) {\n    customElements.define('form-repeatable', FormRepeatableElement);\n  }\n&lt;/script&gt;</mark>"
+				},
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<form-repeatable>\n  <div>\n    <label for=\"email-1\">Email 1</label>\n    <input id=\"email-1\" type=\"email\" name=\"emails[]\" />\n  </div>\n</form-repeatable>",
+					"marked": "<mark>&lt;form-repeatable&gt;</mark>\n  &lt;div&gt;\n    &lt;label for=&quot;email-1&quot;&gt;Email 1&lt;/label&gt;\n    &lt;input id=&quot;email-1&quot; type=&quot;email&quot; name=&quot;emails[]&quot; /&gt;\n  &lt;/div&gt;\n<mark>&lt;/form-repeatable&gt;</mark>"
+				}
+			],
+			"storybook": false,
+			"html": "<form>\n\t<form-repeatable>\n\t\t<div>\n\t\t\t<label for=\"email-1\">Email 1</label>\n\t\t\t<input id=\"email-1\" type=\"email\" name=\"emails[]\" />\n\t\t</div>\n\t</form-repeatable>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "limited-emails",
+			"title": "Up to three email addresses",
+			"description": "<p>\n\tImporting <code>define.js</code> automatically attempts registration;\n\tcalling its helper again is safe. Add two more addresses to reach\n\t<code>max=\"3\"</code>: Add email disappears. Remove a group to bring it back.\n\tThe authored labels name both actions. Without JavaScript or a successful\n\tCDN load, the original labeled field remains editable.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Up to three email addresses code 1",
+				"live": "Live example"
+			},
+			"live": { "html": "example.html" },
+			"sources": [
+				{
+					"file": "registration.html",
+					"language": "html",
+					"code": "<script type=\"module\">\n  import { defineFormRepeatable } from 'https://unpkg.com/@aarongustafson/form-repeatable@latest/define.js?module';\n\n  defineFormRepeatable();\n</script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import { defineFormRepeatable } from 'https://unpkg.com/@aarongustafson/form-repeatable@latest/define.js?module';\n\n  defineFormRepeatable();\n&lt;/script&gt;</mark>"
+				},
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<form-repeatable max=\"3\" add-label=\"Add email\" remove-label=\"Remove email\">\n  <div>\n    <label for=\"email-1\">Email 1</label>\n    <input id=\"email-1\" type=\"email\" name=\"emails[]\" />\n  </div>\n</form-repeatable>",
+					"marked": "<mark>&lt;form-repeatable max=&quot;3&quot; add-label=&quot;Add email&quot; remove-label=&quot;Remove email&quot;&gt;</mark>\n  &lt;div&gt;\n    &lt;label for=&quot;email-1&quot;&gt;Email 1&lt;/label&gt;\n    &lt;input id=&quot;email-1&quot; type=&quot;email&quot; name=&quot;emails[]&quot; /&gt;\n  &lt;/div&gt;\n<mark>&lt;/form-repeatable&gt;</mark>"
+				}
+			],
+			"storybook": false,
+			"html": "<form>\n\t<form-repeatable max=\"3\" add-label=\"Add email\" remove-label=\"Remove email\">\n\t\t<div>\n\t\t\t<label for=\"email-1\">Email 1</label>\n\t\t\t<input id=\"email-1\" type=\"email\" name=\"emails[]\" />\n\t\t</div>\n\t</form-repeatable>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "shared-french-wording",
+			"title": "Set wording once for the document",
+			"description": "<p>\n\tOne inline JSON script supplies the buttons’ wording. The guest form\n\toverrides only its Add label. The shared\n\t<code>remove-aria-label</code> puts each field’s context before the visible\n\tRemove wording. Add a second field to hear the contextual name on a Remove\n\tbutton.\n</p>\n<p>\n\tEnter a contact or guest name, then choose shorter wording and apply it: the\n\tdemo edits that script and calls\n\t<code>refreshLabels()</code> on both instances without replacing their\n\tfields or your edits. The guest form keeps its authored Add wording. The\n\tinvalid choice deliberately supplies a number instead of a string; the\n\tprevious wording stays in place. Choose either valid option to recover.\n\tWithout JavaScript, the initial fields remain editable.\n</p>\n<p>\n\tThe\n\t<a href=\"../#shared-wording\">shared wording reference</a>\n\tcovers configuration precedence, validation, and recovery.\n</p>\n",
+			"lang": "fr",
+			"dir": "ltr",
+			"labels": {
+				"code": "Code des libellés partagés",
+				"live": "Exemple interactif"
+			},
+			"live": {
+				"html": "example.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "head.html",
+					"language": "html",
+					"code": "<script\n  type=\"application/json\"\n  id=\"shared-label-config\"\n  data-form-repeatable-config=\"\"\n>\n  {\n    \"add-label\": \"Ajouter une entrée\",\n    \"remove-label\": \"Retirer\",\n    \"remove-aria-label\": \"{group} : {label}\"\n  }\n</script>",
+					"marked": "&lt;script\n  type=&quot;application/json&quot;\n  id=&quot;shared-label-config&quot;\n  data-form-repeatable-config=&quot;&quot;\n&gt;\n  {\n    &quot;add-label&quot;: &quot;Ajouter une entrée&quot;,\n    &quot;remove-label&quot;: &quot;Retirer&quot;,\n    &quot;remove-aria-label&quot;: &quot;{group} : {label}&quot;\n  }\n&lt;/script&gt;"
+				},
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<form>\n  <fieldset>\n    <legend>Contacts</legend>\n    <form-repeatable id=\"shared-contacts\" max=\"3\">\n      <div>\n        <label for=\"contact-1\">Contact 1</label\n        ><input id=\"contact-1\" name=\"contacts[]\" />\n      </div>\n    </form-repeatable>\n  </fieldset>\n</form>\n<form>\n  <fieldset>\n    <legend>Invitées</legend>\n    <form-repeatable\n      id=\"shared-guests\"\n      max=\"3\"\n      add-label=\"Ajouter une invitée\"\n    >\n      <div>\n        <label for=\"invitee-1\">Invitée 1</label\n        ><input id=\"invitee-1\" name=\"invitees[]\" />\n      </div>\n    </form-repeatable>\n  </fieldset>\n</form>\n<label for=\"shared-label-style\">Style des libellés</label>\n<select\n  id=\"shared-label-style\"\n  data-remove-label=\"Retirer\"\n  data-remove-aria-label=\"{group} : {label}\"\n>\n  <option value=\"full\" data-add-label=\"Ajouter une entrée\">\n    Libellés complets\n  </option>\n  <option value=\"short\" data-add-label=\"Ajouter\">Libellés courts</option>\n  <option value=\"invalid\">Configuration invalide</option>\n</select>\n<button id=\"apply-shared-labels\" type=\"button\" disabled=\"\">\n  Appliquer les libellés\n</button>\n<p\n  id=\"shared-label-feedback\"\n  role=\"status\"\n  data-success-message=\"Libellés appliqués.\"\n  data-failure-message=\"Configuration invalide : les libellés précédents sont conservés.\"\n>\n  Les champs restent modifiables sans JavaScript.\n</p>",
+					"marked": "&lt;form&gt;\n  &lt;fieldset&gt;\n    &lt;legend&gt;Contacts&lt;/legend&gt;\n    <mark>&lt;form-repeatable id=&quot;shared-contacts&quot; max=&quot;3&quot;&gt;</mark>\n      &lt;div&gt;\n        &lt;label for=&quot;contact-1&quot;&gt;Contact 1&lt;/label\n        &gt;&lt;input id=&quot;contact-1&quot; name=&quot;contacts[]&quot; /&gt;\n      &lt;/div&gt;\n    <mark>&lt;/form-repeatable&gt;</mark>\n  &lt;/fieldset&gt;\n&lt;/form&gt;\n&lt;form&gt;\n  &lt;fieldset&gt;\n    &lt;legend&gt;Invitées&lt;/legend&gt;\n    <mark>&lt;form-repeatable\n      id=&quot;shared-guests&quot;\n      max=&quot;3&quot;\n      add-label=&quot;Ajouter une invitée&quot;\n    &gt;</mark>\n      &lt;div&gt;\n        &lt;label for=&quot;invitee-1&quot;&gt;Invitée 1&lt;/label\n        &gt;&lt;input id=&quot;invitee-1&quot; name=&quot;invitees[]&quot; /&gt;\n      &lt;/div&gt;\n    <mark>&lt;/form-repeatable&gt;</mark>\n  &lt;/fieldset&gt;\n&lt;/form&gt;\n&lt;label for=&quot;shared-label-style&quot;&gt;Style des libellés&lt;/label&gt;\n&lt;select\n  id=&quot;shared-label-style&quot;\n  data-remove-label=&quot;Retirer&quot;\n  data-remove-aria-label=&quot;{group} : {label}&quot;\n&gt;\n  &lt;option value=&quot;full&quot; data-add-label=&quot;Ajouter une entrée&quot;&gt;\n    Libellés complets\n  &lt;/option&gt;\n  &lt;option value=&quot;short&quot; data-add-label=&quot;Ajouter&quot;&gt;Libellés courts&lt;/option&gt;\n  &lt;option value=&quot;invalid&quot;&gt;Configuration invalide&lt;/option&gt;\n&lt;/select&gt;\n&lt;button id=&quot;apply-shared-labels&quot; type=&quot;button&quot; disabled=&quot;&quot;&gt;\n  Appliquer les libellés\n&lt;/button&gt;\n&lt;p\n  id=&quot;shared-label-feedback&quot;\n  role=&quot;status&quot;\n  data-success-message=&quot;Libellés appliqués.&quot;\n  data-failure-message=&quot;Configuration invalide : les libellés précédents sont conservés.&quot;\n&gt;\n  Les champs restent modifiables sans JavaScript.\n&lt;/p&gt;"
+				},
+				{
+					"file": "behavior.js",
+					"language": "javascript",
+					"code": "export function mount(root) {\n  const apply = root.querySelector('#apply-shared-labels');\n  const style = root.querySelector('#shared-label-style');\n  const feedback = root.querySelector('#shared-label-feedback');\n  const script = root.ownerDocument.getElementById('shared-label-config');\n  const initial = feedback.textContent;\n  const controller = new AbortController();\n  apply.disabled = false;\n  apply.addEventListener(\n    'click',\n    () => {\n      const selected = style.selectedOptions[0];\n      script.textContent = JSON.stringify(\n        style.value === 'invalid'\n          ? { 'add-label': 42 }\n          : {\n              'add-label': selected.dataset.addLabel,\n              'remove-label': style.dataset.removeLabel,\n              'remove-aria-label': style.dataset.removeAriaLabel,\n            },\n      );\n      const results = [...root.querySelectorAll('form-repeatable')].map(\n        (host) => host.refreshLabels(),\n      );\n      feedback.textContent = results.every(Boolean)\n        ? feedback.dataset.successMessage\n        : feedback.dataset.failureMessage;\n    },\n    { signal: controller.signal },\n  );\n  return () => {\n    controller.abort();\n    apply.disabled = true;\n    feedback.textContent = initial;\n  };\n}",
+					"marked": "<mark>export function mount(root) {\n  const apply = root.querySelector('#apply-shared-labels');\n  const style = root.querySelector('#shared-label-style');\n  const feedback = root.querySelector('#shared-label-feedback');\n  const script = root.ownerDocument.getElementById('shared-label-config');\n  const initial = feedback.textContent;\n  const controller = new AbortController();\n  apply.disabled = false;\n  apply.addEventListener(\n    'click',\n    () =&gt; {\n      const selected = style.selectedOptions[0];\n      script.textContent = JSON.stringify(\n        style.value === 'invalid'\n          ? { 'add-label': 42 }\n          : {\n              'add-label': selected.dataset.addLabel,\n              'remove-label': style.dataset.removeLabel,\n              'remove-aria-label': style.dataset.removeAriaLabel,\n            },\n      );\n      const results = [...root.querySelectorAll('form-repeatable')].map(\n        (host) =&gt; host.refreshLabels(),\n      );\n      feedback.textContent = results.every(Boolean)\n        ? feedback.dataset.successMessage\n        : feedback.dataset.failureMessage;\n    },\n    { signal: controller.signal },\n  );\n  return () =&gt; {\n    controller.abort();\n    apply.disabled = true;\n    feedback.textContent = initial;\n  };\n}</mark>"
+				}
+			],
+			"storybook": false,
+			"html": "<form>\n\t<fieldset>\n\t\t<legend>Contacts</legend>\n\t\t<form-repeatable id=\"shared-contacts\" max=\"3\">\n\t\t\t<div>\n\t\t\t\t<label for=\"contact-1\">Contact 1</label\n\t\t\t\t><input id=\"contact-1\" name=\"contacts[]\" />\n\t\t\t</div>\n\t\t</form-repeatable>\n\t</fieldset>\n</form>\n<form>\n\t<fieldset>\n\t\t<legend>Invitées</legend>\n\t\t<form-repeatable\n\t\t\tid=\"shared-guests\"\n\t\t\tmax=\"3\"\n\t\t\tadd-label=\"Ajouter une invitée\"\n\t\t>\n\t\t\t<div>\n\t\t\t\t<label for=\"invitee-1\">Invitée 1</label\n\t\t\t\t><input id=\"invitee-1\" name=\"invitees[]\" />\n\t\t\t</div>\n\t\t</form-repeatable>\n\t</fieldset>\n</form>\n<label for=\"shared-label-style\">Style des libellés</label>\n<select\n\tid=\"shared-label-style\"\n\tdata-remove-label=\"Retirer\"\n\tdata-remove-aria-label=\"{group} : {label}\"\n>\n\t<option value=\"full\" data-add-label=\"Ajouter une entrée\">\n\t\tLibellés complets\n\t</option>\n\t<option value=\"short\" data-add-label=\"Ajouter\">Libellés courts</option>\n\t<option value=\"invalid\">Configuration invalide</option>\n</select>\n<button id=\"apply-shared-labels\" type=\"button\" disabled=\"\">\n\tAppliquer les libellés\n</button>\n<p\n\tid=\"shared-label-feedback\"\n\trole=\"status\"\n\tdata-success-message=\"Libellés appliqués.\"\n\tdata-failure-message=\"Configuration invalide : les libellés précédents sont conservés.\"\n>\n\tLes champs restent modifiables sans JavaScript.\n</p>\n",
+			"styles": "",
+			"behavior": "export function mount(root) {\n\tconst apply = root.querySelector('#apply-shared-labels');\n\tconst style = root.querySelector('#shared-label-style');\n\tconst feedback = root.querySelector('#shared-label-feedback');\n\tconst script = root.ownerDocument.getElementById('shared-label-config');\n\tconst initial = feedback.textContent;\n\tconst controller = new AbortController();\n\tapply.disabled = false;\n\tapply.addEventListener(\n\t\t'click',\n\t\t() => {\n\t\t\tconst selected = style.selectedOptions[0];\n\t\t\tscript.textContent = JSON.stringify(\n\t\t\t\tstyle.value === 'invalid'\n\t\t\t\t\t? { 'add-label': 42 }\n\t\t\t\t\t: {\n\t\t\t\t\t\t\t'add-label': selected.dataset.addLabel,\n\t\t\t\t\t\t\t'remove-label': style.dataset.removeLabel,\n\t\t\t\t\t\t\t'remove-aria-label': style.dataset.removeAriaLabel,\n\t\t\t\t\t\t},\n\t\t\t);\n\t\t\tconst results = [...root.querySelectorAll('form-repeatable')].map(\n\t\t\t\t(host) => host.refreshLabels(),\n\t\t\t);\n\t\t\tfeedback.textContent = results.every(Boolean)\n\t\t\t\t? feedback.dataset.successMessage\n\t\t\t\t: feedback.dataset.failureMessage;\n\t\t},\n\t\t{ signal: controller.signal },\n\t);\n\treturn () => {\n\t\tcontroller.abort();\n\t\tapply.disabled = true;\n\t\tfeedback.textContent = initial;\n\t};\n}\n",
+			"behaviorPath": "../examples/shared-labels/behavior.js"
+		}
+	]
+}

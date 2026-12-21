@@ -1,0 +1,15 @@
+{
+	"id": "spanish-labels",
+	"title": "Add and remove stops in Spanish",
+	"description": "description.html",
+	"lang": "es",
+	"dir": "ltr",
+	"labels": {
+		"code": "Código para añadir y quitar paradas",
+		"live": "Ejemplo interactivo"
+	},
+	"live": { "html": "example.html" },
+	"sources": [
+		{ "file": "example.html", "language": "html", "include": ["L2-L12"] }
+	]
+}

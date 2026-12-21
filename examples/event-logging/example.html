@@ -1,0 +1,20 @@
+<form id="events-form">
+	<fieldset>
+		<legend>Ingredients</legend>
+		<form-repeatable id="event-repeatable">
+			<div>
+				<label for="ingredient-1">Ingredient 1</label>
+				<input
+					id="ingredient-1"
+					type="text"
+					name="ingredients[]"
+					placeholder="Add ingredient"
+				/>
+			</div>
+		</form-repeatable>
+	</fieldset>
+</form>
+<div class="output" id="events-output">
+	<h4>Event Log:</h4>
+	<pre id="event-log" data-message="{event} - Group count: {count}"></pre>
+</div>

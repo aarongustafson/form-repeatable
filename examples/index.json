@@ -1,0 +1,85 @@
+{
+	"schemaVersion": 1,
+	"repository": "aarongustafson/form-repeatable",
+	"component": {
+		"package": "@aarongustafson/form-repeatable",
+		"tagName": "form-repeatable",
+		"registrationExport": "./define.js"
+	},
+	"publicFiles": [
+		"index.js",
+		"define.js",
+		"form-repeatable.js",
+		"custom-elements.json"
+	],
+	"styles": ["styles.css"],
+	"pages": [
+		{
+			"output": "demo/index.html",
+			"title": "<form-repeatable> Web Component Demo",
+			"eyebrow": "Web component / Examples",
+			"introduction": "index-introduction.html",
+			"registration": "register-local.html",
+			"sections": [
+				{ "example": "travel-stops/example.json" },
+				{ "example": "contact-information/example.json" },
+				{ "example": "email-template/example.json" },
+				{ "example": "team-members/example.json" },
+				{
+					"id": "related-fields",
+					"title": "Add related fields together",
+					"description": "related-fields-description.html",
+					"examples": [
+						"guest-information/example.json",
+						"education-history/example.json"
+					]
+				},
+				{
+					"id": "button-labels",
+					"title": "Use your application’s vocabulary",
+					"description": "button-labels-description.html",
+					"examples": [
+						"shopping-list/example.json",
+						"spanish-labels/example.json"
+					]
+				},
+				{
+					"id": "form-submission",
+					"title": "Submit repeatable and ordinary fields",
+					"description": "form-submission-description.html",
+					"examples": ["event-registration/example.json"]
+				},
+				{ "example": "group-commands/example.json" },
+				{ "example": "event-logging/example.json" },
+				{ "example": "styled-buttons/example.json" }
+			],
+			"notice": "index-notice.html"
+		},
+		{
+			"output": "demo/esm.html",
+			"title": "form-repeatable via esm.sh",
+			"eyebrow": "Web component / esm",
+			"introduction": "esm-introduction.html",
+			"registration": "esm/registration.html",
+			"sections": [{ "example": "esm/example.json" }],
+			"head": "esm/head.html"
+		},
+		{
+			"output": "demo/unpkg.html",
+			"title": "form-repeatable via unpkg",
+			"eyebrow": "Web component / unpkg",
+			"introduction": "unpkg-introduction.html",
+			"registration": "unpkg/registration.html",
+			"sections": [{ "example": "unpkg/example.json" }]
+		},
+		{
+			"output": "demo/shared-labels.html",
+			"title": "Shared wording for form-repeatable",
+			"eyebrow": "Web component / Shared wording",
+			"introduction": "shared-labels-introduction.html",
+			"registration": "register-local.html",
+			"sections": [{ "example": "shared-labels/example.json" }],
+			"head": "shared-labels/head.html"
+		}
+	]
+}
