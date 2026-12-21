@@ -1056,7 +1056,12 @@
   const report = (message) =&gt; {
     feedback.textContent = message.replace('{count}', host.groupCount);
   };
-  add.disabled = false;
+  const registry = (root.ownerDocument ?? root).defaultView.customElements;
+  const enable = () =&gt; {
+    if (!controller.signal.aborted) add.disabled = false;
+  };
+  if (registry.get('form-repeatable')) enable();
+  else registry.whenDefined('form-repeatable').then(enable);
   add.addEventListener(
     'click',
     () =&gt; {
@@ -1250,9 +1255,9 @@
 					customize button appearance. Both actions keep text labels
 					and native focus; color is supplementary. Remove stacks
 					below the fields when the live panel is narrower than 600px,
-					even in a wide window. The <code>.demo</code> wrapper
-					supplies the size container; use your own panel selector in
-					an application.
+					even in a wide window. The
+					<code>.repeatable-panel</code> wrapper supplies the size
+					container; use your own panel selector in an application.
 				</p>
 
 				<div class="code-demo-pair">
@@ -1301,7 +1306,7 @@ form-repeatable.custom::part(group) {
   margin-bottom: 0.5rem;
 }
 
-.demo {
+.repeatable-panel {
   container-type: inline-size;
 }
 
@@ -1328,36 +1333,42 @@ form-repeatable.custom::part(group) {
 }</mark>
 &lt;/style&gt;
 
-<mark>&lt;form-repeatable class=&quot;custom&quot;&gt;</mark>
-  &lt;div&gt;
-    &lt;label for=&quot;task-1&quot;&gt;Task 1&lt;/label&gt;
-    &lt;input
-      id=&quot;task-1&quot;
-      type=&quot;text&quot;
-      name=&quot;tasks[]&quot;
-      placeholder=&quot;Enter task&quot;
-    /&gt;
-  &lt;/div&gt;
-<mark>&lt;/form-repeatable&gt;</mark></code></pre>
+&lt;div class=&quot;repeatable-panel&quot;&gt;
+      <mark>&lt;form-repeatable class=&quot;custom&quot;&gt;</mark>
+        &lt;div&gt;
+          &lt;label for=&quot;task-1&quot;&gt;Task 1&lt;/label&gt;
+          &lt;input
+            id=&quot;task-1&quot;
+            type=&quot;text&quot;
+            name=&quot;tasks[]&quot;
+            placeholder=&quot;Enter task&quot;
+          /&gt;
+        &lt;/div&gt;
+      <mark>&lt;/form-repeatable&gt;</mark>
+&lt;/div&gt;</code></pre>
 						</micro-lighter>
 						<h3 data-demo-tab="live" hidden>Live example</h3>
 						<div class="demo" data-demo-label="Live example">
-							<form id="styled-form">
-								<fieldset>
-									<legend>Styled Example</legend>
-									<form-repeatable class="custom">
-										<div>
-											<label for="task-1">Task 1</label>
-											<input
-												id="task-1"
-												type="text"
-												name="tasks[]"
-												placeholder="Enter task"
-											/>
-										</div>
-									</form-repeatable>
-								</fieldset>
-							</form>
+							<div class="repeatable-panel">
+								<form id="styled-form">
+									<fieldset>
+										<legend>Styled Example</legend>
+										<form-repeatable class="custom">
+											<div>
+												<label for="task-1"
+													>Task 1</label
+												>
+												<input
+													id="task-1"
+													type="text"
+													name="tasks[]"
+													placeholder="Enter task"
+												/>
+											</div>
+										</form-repeatable>
+									</fieldset>
+								</form>
+							</div>
 						</div>
 					</tabbed-interface>
 				</div>

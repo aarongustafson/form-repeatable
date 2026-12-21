@@ -89,6 +89,12 @@
 			<section class="demo-section" id="contact-emails">
 				<h2>A contact’s email addresses</h2>
 				<p>
+					Place the tracker script in the page head before stylesheet
+					links, then load the registration module after it. The
+					module uses the recorded stylesheet results so an early
+					failure keeps the native fields usable without enhancement.
+				</p>
+				<p>
 					The class-only import does not register the element. This
 					page waits for its stylesheets before registration so the
 					component can copy the field styles. Add another address,
@@ -110,7 +116,18 @@
 								tabindex="0"
 								aria-label="A contact’s email addresses code 1"
 								data-language="html"
-							><code><mark>&lt;script type=&quot;module&quot;&gt;
+							><code>&lt;script&gt;
+  const demoStyleResults = new WeakMap();
+  const recordDemoStyle = (event) =&gt; {
+    if (event.target instanceof HTMLLinkElement) {
+      demoStyleResults.set(event.target, event.type);
+    }
+  };
+  document.addEventListener('load', recordDemoStyle, true);
+  document.addEventListener('error', recordDemoStyle, true);
+&lt;/script&gt;
+
+<mark>&lt;script type=&quot;module&quot;&gt;
   import { FormRepeatableElement } from 'https://esm.sh/@aarongustafson/form-repeatable@1.4.0/form-repeatable.js?bundle&amp;target=es2022';
 
   const styles = Array.from(

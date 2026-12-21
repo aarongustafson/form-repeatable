@@ -152,7 +152,7 @@ form-repeatable.custom::part(group) {
 	margin-bottom: 0.5rem;
 }
 
-.demo {
+.repeatable-panel {
 	container-type: inline-size;
 }
 

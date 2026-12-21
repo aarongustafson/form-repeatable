@@ -2,10 +2,16 @@ export function mount(root) {
 	const apply = root.querySelector('#apply-shared-labels');
 	const style = root.querySelector('#shared-label-style');
 	const feedback = root.querySelector('#shared-label-feedback');
-	const script = root.ownerDocument.getElementById('shared-label-config');
+	const doc = root.ownerDocument ?? root;
+	const script = doc.getElementById('shared-label-config');
 	const initial = feedback.textContent;
 	const controller = new AbortController();
-	apply.disabled = false;
+	const registry = doc.defaultView.customElements;
+	const enable = () => {
+		if (!controller.signal.aborted) apply.disabled = false;
+	};
+	if (registry.get('form-repeatable')) enable();
+	else registry.whenDefined('form-repeatable').then(enable);
 	apply.addEventListener(
 		'click',
 		() => {

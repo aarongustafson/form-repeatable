@@ -3,10 +3,12 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { mount as mountEvents } from '../examples/event-logging/behavior.js';
 import { mount as mountCommands } from '../examples/group-commands/behavior.js';
 import { mount as mountForm } from '../examples/event-registration/behavior.js';
+import { mount as mountFrench } from '../examples/shared-labels/behavior.js';
 
 afterEach(() => {
 	document.body.replaceChildren();
 	vi.useRealTimers();
+	vi.restoreAllMocks();
 });
 
 function fixture(name) {
@@ -15,6 +17,43 @@ function fixture(name) {
 	document.body.append(root);
 	return root;
 }
+
+for (const [name, mount, selector] of [
+	['group-commands', mountCommands, '#add-contact'],
+	['shared-labels', mountFrench, '#apply-shared-labels'],
+]) {
+	it(`${name}: cleanup prevents a delayed registration from enabling detached actions`, async () => {
+		const root = fixture(name);
+		let resolve;
+		const ready = new Promise((complete) => {
+			resolve = complete;
+		});
+		vi.spyOn(customElements, 'get').mockReturnValue(undefined);
+		vi.spyOn(customElements, 'whenDefined').mockReturnValue(ready);
+		const dispose = mount(root);
+		expect(root.querySelector(selector).disabled).toBe(true);
+		dispose();
+		resolve();
+		await ready;
+		expect(root.querySelector(selector).disabled).toBe(true);
+	});
+}
+
+it('supports the documented Document root for copied French refresh code', () => {
+	const root = fixture('shared-labels');
+	root.insertAdjacentHTML(
+		'afterbegin',
+		readFileSync('examples/shared-labels/head.html', 'utf8'),
+	);
+	const dispose = mountFrench(document);
+	root.querySelector('#shared-label-style').value = 'short';
+	root.querySelector('#apply-shared-labels').click();
+	expect(root.querySelector('#shared-label-feedback').textContent).toBe(
+		'Libellés appliqués.',
+	);
+	expect(root.querySelector('#shared-contacts').addLabel).toBe('Ajouter');
+	dispose();
+});
 
 it('scopes translated event feedback and removes listeners before remounting', () => {
 	const first = fixture('event-logging');

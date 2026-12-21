@@ -8,6 +8,10 @@
 	"live": { "html": "example.html", "styles": ["styles.css"] },
 	"sources": [
 		{ "file": "styles.css", "language": "css" },
-		{ "file": "example.html", "language": "html", "include": ["L4-L14"] }
+		{
+			"file": "example.html",
+			"language": "html",
+			"include": ["L1", "L5-L15", "L18"]
+		}
 	]
 }

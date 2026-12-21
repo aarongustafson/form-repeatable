@@ -16,7 +16,12 @@ export function mount(root) {
 	const report = (message) => {
 		feedback.textContent = message.replace('{count}', host.groupCount);
 	};
-	add.disabled = false;
+	const registry = (root.ownerDocument ?? root).defaultView.customElements;
+	const enable = () => {
+		if (!controller.signal.aborted) add.disabled = false;
+	};
+	if (registry.get('form-repeatable')) enable();
+	else registry.whenDefined('form-repeatable').then(enable);
 	add.addEventListener(
 		'click',
 		() => {

@@ -41,4 +41,10 @@ it('preserves walkthrough order, translations, and behavior in the published cat
 		'./examples/catalog.json',
 	);
 	expect(pkg.files).toContain('examples/catalog.json');
+	const esm = catalog.examples.find(({ id }) => id === 'contact-emails');
+	expect(esm.sources.map(({ file }) => file)).toEqual([
+		'head.html',
+		'registration.html',
+		'example.html',
+	]);
 });
