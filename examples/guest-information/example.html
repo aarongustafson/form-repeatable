@@ -1,0 +1,24 @@
+<form id="multiple-form">
+	<fieldset>
+		<legend>Event Guests</legend>
+		<form-repeatable>
+			<fieldset>
+				<legend>Guest 1</legend>
+				<label for="guest-1">Name 1</label>
+				<input
+					id="guest-1"
+					type="text"
+					name="guests[]"
+					placeholder="Guest name"
+				/>
+				<label for="diet-1">Dietary Needs 1</label>
+				<select id="diet-1" name="diets[]">
+					<option value="">None</option>
+					<option value="vegetarian">Vegetarian</option>
+					<option value="vegan">Vegan</option>
+					<option value="gluten-free">Gluten-free</option>
+				</select>
+			</fieldset>
+		</form-repeatable>
+	</fieldset>
+</form>

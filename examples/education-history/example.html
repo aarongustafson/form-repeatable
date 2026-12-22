@@ -1,0 +1,31 @@
+<form id="input-types-form">
+	<fieldset>
+		<legend>Schools Attended</legend>
+		<form-repeatable>
+			<fieldset>
+				<legend>School 1</legend>
+				<label for="school-1">Institution 1</label>
+				<input
+					id="school-1"
+					type="text"
+					name="schools[]"
+					placeholder="School name"
+				/>
+				<label for="degree-1">Degree 1</label>
+				<select id="degree-1" name="degrees[]">
+					<option value="">Select degree</option>
+					<option value="hs">High School</option>
+					<option value="bs">Bachelor’s</option>
+					<option value="ms">Master’s</option>
+					<option value="phd">Ph.D.</option>
+				</select>
+				<label for="notes-1">Notes 1</label>
+				<textarea
+					id="notes-1"
+					name="notes[]"
+					placeholder="Additional information"
+				></textarea>
+			</fieldset>
+		</form-repeatable>
+	</fieldset>
+</form>

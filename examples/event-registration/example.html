@@ -1,0 +1,52 @@
+<form id="combined-form">
+	<label for="event-name">Event Name</label>
+	<input
+		id="event-name"
+		name="eventName"
+		type="text"
+		placeholder="Annual Conference"
+		required=""
+	/>
+
+	<label for="event-date">Date</label>
+	<input id="event-date" name="eventDate" type="date" required="" />
+
+	<label for="event-location">Location</label>
+	<input
+		id="event-location"
+		name="eventLocation"
+		type="text"
+		placeholder="City, State"
+	/>
+
+	<fieldset>
+		<legend>Attendees (Min: 1, Max: 10)</legend>
+		<form-repeatable min="1" max="10">
+			<div>
+				<label for="attendee-1">Attendee 1</label>
+				<input
+					id="attendee-1"
+					type="text"
+					name="attendees[]"
+					placeholder="Full name"
+					required=""
+				/>
+				<label for="att-email-1">Email 1</label>
+				<input
+					id="att-email-1"
+					type="email"
+					name="emails[]"
+					placeholder="email@example.com"
+				/>
+			</div>
+		</form-repeatable>
+	</fieldset>
+
+	<button type="submit">Register Event</button>
+	<button type="reset">Reset form</button>
+</form>
+<div
+	class="output"
+	id="combined-output"
+	data-heading="FormData Contents:"
+></div>

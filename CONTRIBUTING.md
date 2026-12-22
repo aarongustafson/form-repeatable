@@ -2,6 +2,22 @@
 
 Read the [demo editing guide](demo/README.md) before changing demo assets or tests.
 
+## Authoring examples
+
+Edit [the example sources](examples/README.md), then run `npm run examples:build`.
+Commit the generated demo pages, stylesheet, behavior entry point, and catalog.
+`npm run examples:check` reports stale output and runs through lint.
+`npm run pages:build` stages only declared public files under ignored `_site/`;
+it doesn’t deploy, publish, or change versions.
+
+The shared French wording page needs document-wide configuration, so its example
+stays excluded from inline Storybook use. The esm.sh page tracks stylesheet
+loads before registration; keep its early head input and failure tests.
+
+The existing release hooks remain. An explicit version bump updates the authored
+CDN pin, rebuilds and stages every compiler output, then pushes the commit and
+tag through `postversion`. Don’t run that lifecycle for a demo edit.
+
 Thank you for your interest in contributing! This document provides guidelines for contributing to this project.
 
 ## Code of Conduct

@@ -1,0 +1,19 @@
+{
+	"id": "event-registration",
+	"title": "Event Registration Form",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Event Registration Form code 10",
+		"live": "Live example"
+	},
+	"live": {
+		"html": "example.html",
+		"behavior": { "file": "behavior.js", "export": "mount" }
+	},
+	"sources": [
+		{ "file": "example.html", "language": "html" },
+		{ "file": "behavior.js", "language": "javascript" }
+	]
+}

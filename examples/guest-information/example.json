@@ -1,0 +1,12 @@
+{
+	"id": "guest-information",
+	"title": "Guest Information",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": { "code": "Guest Information code 5", "live": "Live example" },
+	"live": { "html": "example.html" },
+	"sources": [
+		{ "file": "example.html", "language": "html", "include": ["L4-L22"] }
+	]
+}

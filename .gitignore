@@ -1,4 +1,5 @@
 node_modules/
+_site/
 playwright-report/
 test-results/
 coverage/

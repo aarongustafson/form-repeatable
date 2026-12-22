@@ -1,0 +1,32 @@
+<p>
+	Named fields in the groups contribute values alongside ordinary form fields.
+	This demo displays
+	<code>FormData</code> locally; it doesn’t send a registration. Your
+	application must validate group values: a group’s
+	<code>required</code> field doesn’t block parent-form submission. See the
+	<a href="../#form-values-reset-and-disabled-state">form reference</a>
+	for validation, reset, and disabled-state limits.
+</p>
+<div class="note">
+	<h3>What the output contains</h3>
+	<p>When you submit the form, notice how the FormData includes:</p>
+	<ul>
+		<li>
+			<strong>Ordinary fields</strong>
+			(<code>eventName</code>, <code>eventDate</code>,
+			<code>eventLocation</code>)
+		</li>
+		<li>
+			<strong>Repeatable fields</strong>
+			(<code>attendees[]</code>, <code>emails[]</code>)
+		</li>
+		<li>
+			Repeated names grouped into arrays for this JSON display; the form
+			data itself keeps repeated entries
+		</li>
+	</ul>
+	<p>
+		Without JavaScript, the initial attendee fields still belong to the
+		form. The local JSON preview and additional groups require JavaScript.
+	</p>
+</div>

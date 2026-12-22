@@ -1,0 +1,10 @@
+<script>
+	const demoStyleResults = new WeakMap();
+	const recordDemoStyle = (event) => {
+		if (event.target instanceof HTMLLinkElement) {
+			demoStyleResults.set(event.target, event.type);
+		}
+	};
+	document.addEventListener('load', recordDemoStyle, true);
+	document.addEventListener('error', recordDemoStyle, true);
+</script>

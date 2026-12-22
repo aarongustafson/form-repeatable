@@ -1,0 +1,26 @@
+<form id="minmax-form">
+	<fieldset>
+		<legend>Project Team</legend>
+		<p>Teams can be between 2 and 5 members.</p>
+		<form-repeatable min="2" max="5">
+			<div>
+				<label for="member-1">Member 1</label>
+				<input
+					id="member-1"
+					type="text"
+					name="members[]"
+					placeholder="Team member name"
+				/>
+			</div>
+			<div>
+				<label for="member-2">Member 2</label>
+				<input
+					id="member-2"
+					type="text"
+					name="members[]"
+					placeholder="Team member name"
+				/>
+			</div>
+		</form-repeatable>
+	</fieldset>
+</form>

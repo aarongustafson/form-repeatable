@@ -1,0 +1,17 @@
+{
+	"id": "styled-buttons",
+	"title": "Style the group controls",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": { "code": "Styled Buttons code 9", "live": "Live example" },
+	"live": { "html": "example.html", "styles": ["styles.css"] },
+	"sources": [
+		{ "file": "styles.css", "language": "css" },
+		{
+			"file": "example.html",
+			"language": "html",
+			"include": ["L1", "L5-L15", "L18"]
+		}
+	]
+}

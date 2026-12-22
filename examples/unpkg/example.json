@@ -1,0 +1,17 @@
+{
+	"id": "limited-emails",
+	"title": "Up to three email addresses",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Up to three email addresses code 1",
+		"live": "Live example"
+	},
+	"live": { "html": "example.html" },
+	"sources": [
+		{ "file": "registration.html", "language": "html" },
+		{ "file": "example.html", "language": "html", "include": ["L2-L7"] }
+	],
+	"storybook": false
+}

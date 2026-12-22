@@ -238,23 +238,19 @@ test('copyable styling stacks controls in a narrow panel on a wide viewport', as
 	const snippet = await page
 		.locator('#styled-buttons pre code')
 		.textContent();
-	const css = snippet.match(/<style>([\s\S]*?)<\/style>/)[1];
 	await page.route('**/test/copyable-layout', (route) =>
 		route.fulfill({
 			contentType: 'text/html',
 			body: `<!doctype html><html lang="en"><title>Copied styling</title>
 				<style>
-					.demo { inline-size: 360px; }
+					.repeatable-panel { inline-size: 360px; }
 					input { inline-size: 100%; box-sizing: border-box; }
-					${css}
 				</style>
 				<script type="module" src="/define.js"></script>
-				<div class="demo"><form-repeatable class="custom">
-					<div><label for="copied-1">Task 1</label>
-					<input id="copied-1" name="tasks[]" size="80"></div>
-				</form-repeatable></div></html>`,
+				${snippet}</html>`,
 		}),
 	);
+
 	await page.goto('/test/copyable-layout');
 	const host = page.locator('form-repeatable');
 	await host
@@ -263,7 +259,9 @@ test('copyable styling stacks controls in a narrow panel on a wide viewport', as
 	await expect
 		.poll(() =>
 			host.evaluate((element) => {
-				const panel = element.closest('.demo').getBoundingClientRect();
+				const panel = element
+					.closest('.repeatable-panel')
+					.getBoundingClientRect();
 				const group =
 					element.shadowRoot.querySelector('[part="group"]');
 				const input = group
@@ -281,6 +279,27 @@ test('copyable styling stacks controls in a narrow panel on a wide viewport', as
 			}),
 		)
 		.toBe(true);
+});
+
+test('copied esm.sh code includes its registration prerequisites', async ({
+	page,
+}) => {
+	await demo(page, 'esm.html');
+	const snippet = await page
+		.locator('#contact-emails pre code')
+		.textContent();
+	await page.route('**/test/copied-esm', (route) =>
+		route.fulfill({
+			contentType: 'text/html',
+			body: `<!doctype html><html lang="en"><title>Copied CDN example</title>${snippet}</html>`,
+		}),
+	);
+	await page.goto('/test/copied-esm');
+	await expect(
+		page
+			.locator('form-repeatable')
+			.getByRole('button', { name: 'Add Another', exact: true }),
+	).toBeVisible();
 });
 
 test('all 19 palettes preserve page, adopted styles, controls and status contrast', async ({

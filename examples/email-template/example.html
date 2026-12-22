@@ -1,0 +1,18 @@
+<form id="template-form">
+	<fieldset>
+		<legend>Contact Emails</legend>
+		<form-repeatable>
+			<template>
+				<div>
+					<label for="email-{n}">Email {n}</label>
+					<input
+						id="email-{n}"
+						type="email"
+						name="emails[]"
+						placeholder="user@example.com"
+					/>
+				</div>
+			</template>
+		</form-repeatable>
+	</fieldset>
+</form>

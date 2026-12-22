@@ -1,6 +1,42 @@
 import { test, expect } from '@playwright/test';
 import { serveDemo } from './demo-fixture.js';
 
+for (const [pageName, example, control] of [
+	['index', 'group-commands', '#add-contact'],
+	['shared-labels', 'shared-labels', '#apply-shared-labels'],
+]) {
+	test(`${example}: unavailable registration keeps API actions disabled`, async ({
+		page,
+	}) => {
+		await serveDemo(page);
+		await page.route('http://code-demo.test/define.js', (route) =>
+			route.abort(),
+		);
+		await page.goto(`http://code-demo.test/demo/${pageName}.html`);
+		const disabled = await page.evaluate(
+			async ({ name, selector }) => {
+				const { mount } = await import(`/examples/${name}/behavior.js`);
+				const root = document.querySelector(selector).closest('.demo');
+				const dispose = mount(root);
+				const result = root.querySelector(selector).disabled;
+				dispose();
+				return result;
+			},
+			{ name: example, selector: control },
+		);
+		expect(disabled).toBe(true);
+		const field = page
+			.locator('.demo')
+			.filter({
+				has: page.locator(control),
+			})
+			.getByRole('textbox')
+			.first();
+		await field.fill('Camille');
+		await expect(field).toHaveValue('Camille');
+	});
+}
+
 test('shared French wording preserves edits, supports overrides, and recovers after rejected configuration', async ({
 	page,
 }) => {

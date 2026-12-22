@@ -1,0 +1,21 @@
+{
+	"id": "shared-french-wording",
+	"title": "Set wording once for the document",
+	"description": "description.html",
+	"lang": "fr",
+	"dir": "ltr",
+	"labels": {
+		"code": "Code des libellés partagés",
+		"live": "Exemple interactif"
+	},
+	"live": {
+		"html": "example.html",
+		"behavior": { "file": "behavior.js", "export": "mount" }
+	},
+	"sources": [
+		{ "file": "head.html", "language": "html" },
+		{ "file": "example.html", "language": "html" },
+		{ "file": "behavior.js", "language": "javascript" }
+	],
+	"storybook": false
+}

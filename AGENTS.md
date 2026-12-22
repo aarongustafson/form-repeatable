@@ -2,6 +2,10 @@
 
 Read [the demo editing guide](demo/README.md) before changing demos or their tests.
 
+- Author examples under [examples/](examples/README.md), then run
+  `npm run examples:build`. Do not edit generated demo pages, example styles,
+  behavior entry point, or catalog. Keep document-global French wording out
+  of inline Storybook use and retain the esm.sh page's early stylesheet tracker.
 - Shared demo assets and tests come from
   [web-component-starter](https://github.com/aarongustafson/web-component-starter).
   In a component repository, do not edit those copies or bypass their drift checks.

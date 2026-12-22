@@ -1,0 +1,16 @@
+<form id="custom-labels-form">
+	<fieldset>
+		<legend>Items</legend>
+		<form-repeatable add-label="Add Item" remove-label="Delete Item">
+			<div>
+				<label for="item-1">Item 1</label>
+				<input
+					id="item-1"
+					type="text"
+					name="items[]"
+					placeholder="Enter item"
+				/>
+			</div>
+		</form-repeatable>
+	</fieldset>
+</form>

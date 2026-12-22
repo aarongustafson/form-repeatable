@@ -1,11 +1,6 @@
 <!doctype html>
 <html lang="en">
 	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>Shared wording for form-repeatable</title>
-		<link rel="stylesheet" href="./demo-shell.css" />
-		<link rel="stylesheet" href="./styles.css" />
 		<script
 			type="application/json"
 			id="shared-label-config"
@@ -17,27 +12,42 @@
 				"remove-aria-label": "{group} : {label}"
 			}
 		</script>
+
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Shared wording for form-repeatable</title>
+		<link rel="stylesheet" href="./demo-shell.css" />
+		<link rel="stylesheet" href="./styles.css" />
 	</head>
-	<body data-demo-page="full" data-syntax-theme="github">
+	<body
+		data-demo-page="full"
+		data-syntax-theme="github"
+		data-repeatable-showcase
+	>
 		<a class="skip-link" href="#main">Skip to examples</a>
 		<header>
 			<p class="eyebrow">Web component / Shared wording</p>
 			<h1>&lt;form-repeatable&gt;</h1>
-			<p class="lede">
+			<div class="lede">
 				Share French action wording across two forms, with one instance
 				override.
-			</p>
+			</div>
 			<nav aria-label="Component resources">
 				<a
 					href="https://github.com/aarongustafson/form-repeatable/blob/main/README.md"
 					>Read the README</a
 				>
+				<a href="https://github.com/aarongustafson/form-repeatable"
+					>View on GitHub</a
+				>
 				<a href="./index.html">All examples</a>
+				<a href="./esm.html">esm.sh example</a>
+				<a href="./unpkg.html">unpkg example</a>
 			</nav>
 			<div
 				id="demo-tabs-controls"
 				class="demo-tabs-controls"
-				hidden=""
+				hidden
 				data-code-label="Code"
 				data-live-label="Live example"
 				data-on-label="On"
@@ -49,7 +59,7 @@
 					aria-label="Use tabs for examples"
 				>
 					Use tabs for examples
-					<span data-tabs-state="" aria-hidden="true">Off</span>
+					<span data-tabs-state aria-hidden="true">Off</span>
 				</button>
 				<p>
 					Your choice is saved for other component demos on this site
@@ -60,7 +70,7 @@
 				id="demo-tabs-status"
 				class="enhancement-status"
 				role="status"
-				hidden=""
+				hidden
 				data-load-failure-message="Demo tabs could not load. Code and live examples remain available together."
 				data-preference-failure-message="Your browser could not save or read the tabs preference. Your choice still applies on this page."
 			></p>
@@ -70,11 +80,12 @@
 				id="microlighter-status"
 				class="enhancement-status"
 				role="status"
-				hidden=""
+				hidden
 				data-loading-message="Loading optional code highlighting and Copy controls."
 				data-failure-message="MicroLighter could not load. Code remains readable and selectable; the component loads independently."
 				data-theme-failure-message="Code highlighting and Copy controls are available, but the syntax theme could not load. The component loads independently."
 			></p>
+
 			<section class="demo-section" id="shared-french-wording">
 				<h2>Set wording once for the document</h2>
 				<p>
@@ -99,9 +110,10 @@
 					<a href="../#shared-wording">shared wording reference</a>
 					covers configuration precedence, validation, and recovery.
 				</p>
+
 				<div class="code-demo-pair">
-					<tabbed-interface data-demo-tabs="" presentation="linear"
-						><h3 hidden="" data-demo-tab="code">Code</h3>
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
 						<micro-lighter
 							class="code-panel"
 							language="html"
@@ -109,42 +121,119 @@
 							data-label="HTML"
 						>
 							<pre
+								tabindex="0"
+								aria-label="Code des libellés partagés"
 								lang="fr"
 								data-language="html"
-								aria-label="Code des libellés partagés"
-								tabindex="0"
-							><code><mark>&lt;script type="application/json" data-form-repeatable-config&gt;
-{
-  "add-label": "Ajouter une entrée",
-  "remove-label": "Retirer",
-  "remove-aria-label": "{group} : {label}"
-}
-&lt;/script&gt;</mark>
+							><code>&lt;script
+  type=&quot;application/json&quot;
+  id=&quot;shared-label-config&quot;
+  data-form-repeatable-config=&quot;&quot;
+&gt;
+  {
+    &quot;add-label&quot;: &quot;Ajouter une entrée&quot;,
+    &quot;remove-label&quot;: &quot;Retirer&quot;,
+    &quot;remove-aria-label&quot;: &quot;{group} : {label}&quot;
+  }
+&lt;/script&gt;
 
-<mark>&lt;form-repeatable id="shared-contacts" max="3"&gt;</mark>
-  &lt;div&gt;
-    &lt;label for="contact-1"&gt;Contact 1&lt;/label&gt;
-    &lt;input id="contact-1" name="contacts[]"&gt;
-  &lt;/div&gt;
-<mark>&lt;/form-repeatable&gt;</mark>
-
-<mark>&lt;form-repeatable id="shared-guests" max="3"
-  add-label="Ajouter une invitée"&gt;</mark>
-  &lt;div&gt;
-    &lt;label for="invitee-1"&gt;Invitée 1&lt;/label&gt;
-    &lt;input id="invitee-1" name="invitees[]"&gt;
-  &lt;/div&gt;
-<mark>&lt;/form-repeatable&gt;</mark>
+&lt;form&gt;
+  &lt;fieldset&gt;
+    &lt;legend&gt;Contacts&lt;/legend&gt;
+    <mark>&lt;form-repeatable id=&quot;shared-contacts&quot; max=&quot;3&quot;&gt;</mark>
+      &lt;div&gt;
+        &lt;label for=&quot;contact-1&quot;&gt;Contact 1&lt;/label
+        &gt;&lt;input id=&quot;contact-1&quot; name=&quot;contacts[]&quot; /&gt;
+      &lt;/div&gt;
+    <mark>&lt;/form-repeatable&gt;</mark>
+  &lt;/fieldset&gt;
+&lt;/form&gt;
+&lt;form&gt;
+  &lt;fieldset&gt;
+    &lt;legend&gt;Invitées&lt;/legend&gt;
+    <mark>&lt;form-repeatable
+      id=&quot;shared-guests&quot;
+      max=&quot;3&quot;
+      add-label=&quot;Ajouter une invitée&quot;
+    &gt;</mark>
+      &lt;div&gt;
+        &lt;label for=&quot;invitee-1&quot;&gt;Invitée 1&lt;/label
+        &gt;&lt;input id=&quot;invitee-1&quot; name=&quot;invitees[]&quot; /&gt;
+      &lt;/div&gt;
+    <mark>&lt;/form-repeatable&gt;</mark>
+  &lt;/fieldset&gt;
+&lt;/form&gt;
+&lt;label for=&quot;shared-label-style&quot;&gt;Style des libellés&lt;/label&gt;
+&lt;select
+  id=&quot;shared-label-style&quot;
+  data-remove-label=&quot;Retirer&quot;
+  data-remove-aria-label=&quot;{group} : {label}&quot;
+&gt;
+  &lt;option value=&quot;full&quot; data-add-label=&quot;Ajouter une entrée&quot;&gt;
+    Libellés complets
+  &lt;/option&gt;
+  &lt;option value=&quot;short&quot; data-add-label=&quot;Ajouter&quot;&gt;Libellés courts&lt;/option&gt;
+  &lt;option value=&quot;invalid&quot;&gt;Configuration invalide&lt;/option&gt;
+&lt;/select&gt;
+&lt;button id=&quot;apply-shared-labels&quot; type=&quot;button&quot; disabled=&quot;&quot;&gt;
+  Appliquer les libellés
+&lt;/button&gt;
+&lt;p
+  id=&quot;shared-label-feedback&quot;
+  role=&quot;status&quot;
+  data-success-message=&quot;Libellés appliqués.&quot;
+  data-failure-message=&quot;Configuration invalide : les libellés précédents sont conservés.&quot;
+&gt;
+  Les champs restent modifiables sans JavaScript.
+&lt;/p&gt;
 
 &lt;script type="module"&gt;
-  <mark>import '../define.js';</mark>
-  // Après avoir modifié le script JSON :
-  document.querySelectorAll('form-repeatable').forEach((element) =&gt; {
-    <mark>element.refreshLabels();</mark>
-  });
+<mark>export function mount(root) {
+  const apply = root.querySelector('#apply-shared-labels');
+  const style = root.querySelector('#shared-label-style');
+  const feedback = root.querySelector('#shared-label-feedback');
+  const doc = root.ownerDocument ?? root;
+  const script = doc.getElementById('shared-label-config');
+  const initial = feedback.textContent;
+  const controller = new AbortController();
+  const registry = doc.defaultView.customElements;
+  const enable = () =&gt; {
+    if (!controller.signal.aborted) apply.disabled = false;
+  };
+  if (registry.get('form-repeatable')) enable();
+  else registry.whenDefined('form-repeatable').then(enable);
+  apply.addEventListener(
+    'click',
+    () =&gt; {
+      const selected = style.selectedOptions[0];
+      script.textContent = JSON.stringify(
+        style.value === 'invalid'
+          ? { 'add-label': 42 }
+          : {
+              'add-label': selected.dataset.addLabel,
+              'remove-label': style.dataset.removeLabel,
+              'remove-aria-label': style.dataset.removeAriaLabel,
+            },
+      );
+      const results = [...root.querySelectorAll('form-repeatable')].map(
+        (host) =&gt; host.refreshLabels(),
+      );
+      feedback.textContent = results.every(Boolean)
+        ? feedback.dataset.successMessage
+        : feedback.dataset.failureMessage;
+    },
+    { signal: controller.signal },
+  );
+  return () =&gt; {
+    controller.abort();
+    apply.disabled = true;
+    feedback.textContent = initial;
+  };
+}</mark>
+<mark>mount(document);</mark>
 &lt;/script&gt;</code></pre>
 						</micro-lighter>
-						<h3 hidden="" data-demo-tab="live">Live example</h3>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
 						<div
 							class="demo"
 							data-demo-label="Exemple interactif"
@@ -190,9 +279,20 @@
 							<label for="shared-label-style"
 								>Style des libellés</label
 							>
-							<select id="shared-label-style">
-								<option value="full">Libellés complets</option>
-								<option value="short">Libellés courts</option>
+							<select
+								id="shared-label-style"
+								data-remove-label="Retirer"
+								data-remove-aria-label="{group} : {label}"
+							>
+								<option
+									value="full"
+									data-add-label="Ajouter une entrée"
+								>
+									Libellés complets
+								</option>
+								<option value="short" data-add-label="Ajouter">
+									Libellés courts
+								</option>
 								<option value="invalid">
 									Configuration invalide
 								</option>
@@ -212,8 +312,8 @@
 							>
 								Les champs restent modifiables sans JavaScript.
 							</p>
-						</div></tabbed-interface
-					>
+						</div>
+					</tabbed-interface>
 				</div>
 			</section>
 		</main>
@@ -223,7 +323,8 @@
 				<a href="https://github.com/aarongustafson">Aaron Gustafson</a>.
 			</p>
 		</footer>
-		<script type="module" src="./api-examples.js"></script>
+		<script type="module" src="../define.js"></script>
+		<script type="module" src="./example-behaviors.js"></script>
 		<script type="module" src="./code-examples.js"></script>
 	</body>
 </html>

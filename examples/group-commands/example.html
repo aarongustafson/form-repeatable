@@ -1,0 +1,25 @@
+<form>
+	<form-repeatable id="command-repeatable" max="3">
+		<div>
+			<label for="api-contact-1">Contact 1</label
+			><input id="api-contact-1" name="api-contacts[]" />
+		</div>
+	</form-repeatable>
+</form>
+<button type="button" id="add-contact" disabled="">
+	Add a contact through the API
+</button>
+<button type="button" id="remove-added-contact" disabled="">
+	Remove the last API-added contact
+</button>
+<p
+	id="command-feedback"
+	role="status"
+	data-added-message="Contact added. Groups: {count}."
+	data-removed-message="Contact removed. Groups: {count}."
+	data-remove-blocked-message="No contact was removed. It may already be gone or at the minimum."
+	data-blocked-message="No contact was added. The component is unavailable or at its limit."
+>
+	The initial field stays editable without JavaScript; application actions
+	require the module.
+</p>

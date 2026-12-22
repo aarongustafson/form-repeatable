@@ -1,0 +1,57 @@
+form-repeatable.custom::part(button) {
+	border: 1px solid currentColor;
+	padding: 0.5rem 1rem;
+	border-radius: 4px;
+}
+
+form-repeatable.custom::part(add-button) {
+	background: #17652e;
+	color: #fff;
+}
+
+form-repeatable.custom::part(add-button):hover {
+	background: #114b22;
+}
+
+form-repeatable.custom::part(remove-button) {
+	background: #982b39;
+	color: #fff;
+}
+
+form-repeatable.custom::part(remove-button):hover {
+	background: #761f2c;
+}
+
+form-repeatable.custom::part(group) {
+	padding: 1rem;
+	background: Canvas;
+	color: CanvasText;
+	border-radius: 4px;
+	margin-bottom: 0.5rem;
+}
+
+.repeatable-panel {
+	container-type: inline-size;
+}
+
+@container (max-width: 600px) {
+	form-repeatable::part(groups) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	form-repeatable::part(group) {
+		grid-column: 1 / -1;
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: 0.5rem;
+	}
+
+	form-repeatable::part(content) {
+		min-inline-size: 0;
+	}
+
+	form-repeatable::part(button) {
+		max-inline-size: 100%;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+}
